@@ -24,7 +24,7 @@
 <body>
   <main>
     <h1>Automatic AS-unit Parser</h1>
-    <p class="note">AI suggestions from synthetic text. Audio analysis remains a placeholder.</p>
+    <p class="note">Transcribe English MP3 audio, review transcript-linked acoustic cues, and request provisional AS-unit suggestions.</p>
 
     <section aria-labelledby="text-title">
       <h2 id="text-title">AI AS-unit Suggestions from Text</h2>
@@ -53,47 +53,180 @@
     <section aria-labelledby="upload-title">
       <h2 id="upload-title">1. Upload Audio</h2>
       <form id="analysis-form">
-        <label for="audio">Choose a speech recording (WAV or MP3)</label>
-        <input type="file" id="audio" name="audio" accept=".wav,.mp3,audio/wav,audio/mpeg" required>
-        <button class="action" type="submit">Start Analysis</button>
+        <label for="audio">Choose an English MP3 (up to 120 seconds)</label>
+        <input type="file" id="audio" name="audio" accept=".mp3,audio/mpeg" required>
+        <button class="action" type="submit">Transcribe and extract cues</button>
       </form>
-      <p id="status" class="hint" role="status">Choose a file to display the placeholder result.</p>
+      <p id="status" class="hint" role="status">Audio is analyzed in memory and is not saved.</p>
     </section>
 
     <section aria-labelledby="annotation-title">
       <h2 id="annotation-title">2. Transcript &amp; AS-unit Annotation</h2>
-      <label>Transcript</label>
-      <div id="transcript" class="output">Placeholder result will appear here.</div>
-      <label>Prosodic features</label>
-      <div id="prosody" class="output">Placeholder result will appear here.</div>
+      <label for="audio-transcript">Editable Whisper transcript</label>
+      <textarea id="audio-transcript" rows="8" placeholder="Transcription will appear here."></textarea>
+      <p class="hint">Word timestamps and acoustic cues refer to this original transcript. Changed or ambiguous word boundaries are shown as unknown after edits.</p>
+      <label>Whisper word timestamps</label>
+      <div id="audio-words" class="output">Word timings will appear here.</div>
+      <label>Librosa prosodic cues</label>
+      <div id="prosody" class="output">Pause and pitch cues will appear here.</div>
       <label>Suggested AS-unit boundaries</label>
-      <div id="as-units" class="output">Placeholder result will appear here.</div>
-      <label for="review">Human review / correction (future feature)</label>
-      <textarea id="review" disabled placeholder="Review and correction are not implemented in the skeleton."></textarea>
+      <div id="as-units" class="output">AS-unit suggestions are available in the text review workflow.</div>
+      <label for="reviewed-segments">Reviewed AS-unit segments (JSON string array)</label>
+      <textarea id="reviewed-segments" rows="6" disabled placeholder='["one exact transcript segment", " another segment"]'></textarea>
+      <p class="hint">Keep all transcript characters, whitespace, and punctuation across the segments. Audio is not saved.</p>
     </section>
 
     <section aria-labelledby="save-title">
       <h2 id="save-title">3. Save Result</h2>
-      <button class="action" type="button" disabled>Download (future feature)</button>
-      <p class="hint">Nothing is saved to a database or to disk by this application.</p>
+      <button id="save-transcript" class="action" type="button" disabled>Save reviewed transcript</button>
+      <label for="saved-transcript-id">Saved transcript ID</label>
+      <input id="saved-transcript-id" type="text" autocomplete="off">
+      <button id="reopen-transcript" class="action" type="button">Reopen saved transcript</button>
+      <p id="save-status" class="hint" role="status">Saved records include transcript text, word timings, prosodic cues, and reviewed segments.</p>
     </section>
   </main>
   <script>
     const form = document.getElementById('analysis-form');
     const status = document.getElementById('status');
+    const audioButton = form.querySelector('button');
+    const audioTranscript = document.getElementById('audio-transcript');
+    const wordOutput = document.getElementById('audio-words');
+    const prosodyOutput = document.getElementById('prosody');
+    const reviewedSegments = document.getElementById('reviewed-segments');
+    const saveButton = document.getElementById('save-transcript');
+    const savedTranscriptId = document.getElementById('saved-transcript-id');
+    const saveStatus = document.getElementById('save-status');
+    let originalTranscript = '';
+    let sourceWords = [];
+    let sourceCues = [];
+
+    function transcriptTokens(value) {
+      return [...value.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)].map((match) => match[0].toLocaleLowerCase());
+    }
+
+    function cueStillMatchesAdjacentWords(cue) {
+      const original = sourceWords.map((word) => transcriptTokens(word.text)[0] || '');
+      const edited = transcriptTokens(audioTranscript.value);
+      const count = (values, token) => values.filter((value) => value === token).length;
+      const mapUniqueWord = (sourceIndex) => {
+        const token = original[sourceIndex];
+        if (!token || count(original, token) !== 1 || count(edited, token) !== 1) return null;
+        return edited.indexOf(token);
+      };
+      const matchedPositions = sourceWords
+        .map((_, sourceIndex) => mapUniqueWord(sourceIndex))
+        .filter((position) => position !== null);
+      if (matchedPositions.some((position, index) =>
+        index > 0 && matchedPositions[index - 1] >= position
+      )) return false;
+      const left = mapUniqueWord(cue.left_word_index);
+      const right = mapUniqueWord(cue.right_word_index);
+      return left !== null && right === left + 1;
+    }
+
+    function renderProsodicCues() {
+      prosodyOutput.textContent = sourceCues.map((cue) => {
+        const left = sourceWords[cue.left_word_index]?.text.trim() || 'word';
+        const right = sourceWords[cue.right_word_index]?.text.trim() || 'word';
+        const pair = `${left} | ${right}`;
+        if (!cueStillMatchesAdjacentWords(cue)) {
+          return `${pair}: unknown (transcript edit changed this word boundary)`;
+        }
+        const pause = cue.pause_duration_ms === null ? 'pause unknown' : `pause ${cue.pause_duration_ms} ms`;
+        return `${pair}: ${pause}; pitch ${cue.pitch_direction}`;
+      }).join('\n');
+    }
+
+    audioTranscript.addEventListener('input', renderProsodicCues);
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      status.textContent = 'Requesting placeholder result…';
+      audioButton.disabled = true;
+      status.textContent = 'Transcribing and extracting acoustic cues…';
       try {
-        const response = await fetch('/analyze', { method: 'POST', body: new FormData(form) });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const response = await fetch('/transcribe', { method: 'POST', body: new FormData(form) });
         const result = await response.json();
-        document.getElementById('transcript').textContent = result.transcript;
-        document.getElementById('prosody').textContent = result.prosodic_features;
-        document.getElementById('as-units').textContent = result.as_unit_annotation;
-        status.textContent = 'Placeholder response received. No audio was analyzed.';
+        if (!response.ok) throw new Error(result.detail || 'Audio analysis failed.');
+        sourceWords = result.words;
+        sourceCues = result.boundary_cues;
+        originalTranscript = result.transcript;
+        audioTranscript.value = result.transcript;
+        reviewedSegments.value = JSON.stringify([result.transcript], null, 2);
+        reviewedSegments.disabled = false;
+        saveButton.disabled = false;
+        wordOutput.textContent = sourceWords.map((word) =>
+          `${word.text.trim()} (${word.start.toFixed(2)}–${word.end.toFixed(2)} s)`
+        ).join('\n');
+        renderProsodicCues();
+        status.textContent = 'Transcript and acoustic cues received.';
       } catch (error) {
-        status.textContent = `Unable to display placeholder response: ${error.message}`;
+        status.textContent = error.message;
+      } finally {
+        audioButton.disabled = false;
+      }
+    });
+
+    saveButton.addEventListener('click', async () => {
+      let segments;
+      try {
+        segments = JSON.parse(reviewedSegments.value);
+        if (!Array.isArray(segments) || segments.some((part) => typeof part !== 'string')) {
+          throw new Error('Enter a JSON array of transcript segment strings.');
+        }
+      } catch (error) {
+        saveStatus.textContent = error.message || 'Enter valid JSON segments.';
+        return;
+      }
+      saveButton.disabled = true;
+      saveStatus.textContent = 'Saving reviewed transcript…';
+      try {
+        const response = await fetch('/transcripts', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            original_transcript: originalTranscript,
+            edited_transcript: audioTranscript.value,
+            words: sourceWords,
+            boundary_cues: sourceCues,
+            reviewed_segments: segments
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || 'Transcript storage is unavailable.');
+        savedTranscriptId.value = result.id;
+        saveStatus.textContent = 'Transcript and reviewed AS-unit annotation saved.';
+      } catch (error) {
+        saveStatus.textContent = error instanceof TypeError
+          ? 'Unable to reach transcript storage.' : error.message;
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+
+    document.getElementById('reopen-transcript').addEventListener('click', async () => {
+      const recordId = savedTranscriptId.value.trim();
+      if (!recordId) {
+        saveStatus.textContent = 'Enter a saved transcript ID.';
+        return;
+      }
+      saveStatus.textContent = 'Loading saved transcript…';
+      try {
+        const response = await fetch(`/transcripts/${encodeURIComponent(recordId)}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || 'Saved transcript could not be loaded.');
+        originalTranscript = result.original_transcript;
+        audioTranscript.value = result.edited_transcript;
+        sourceWords = result.words;
+        sourceCues = result.boundary_cues;
+        reviewedSegments.value = JSON.stringify(result.reviewed_segments, null, 2);
+        reviewedSegments.disabled = false;
+        saveButton.disabled = false;
+        wordOutput.textContent = sourceWords.map((word) =>
+          `${word.text.trim()} (${word.start.toFixed(2)}–${word.end.toFixed(2)} s)`
+        ).join('\n');
+        renderProsodicCues();
+        saveStatus.textContent = 'Saved transcript and corrected annotation reopened.';
+      } catch (error) {
+        saveStatus.textContent = error instanceof TypeError
+          ? 'Unable to reach transcript storage.' : error.message;
       }
     });
 
