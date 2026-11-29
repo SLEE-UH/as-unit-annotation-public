@@ -70,8 +70,14 @@
       <div id="audio-words" class="output">Word timings will appear here.</div>
       <label>Librosa prosodic cues</label>
       <div id="prosody" class="output">Pause and pitch cues will appear here.</div>
-      <label>Suggested AS-unit boundaries</label>
-      <div id="as-units" class="output">AS-unit suggestions are available in the text review workflow.</div>
+      <label for="manual-audio-cues">Optional manual prosodic notes</label>
+      <textarea id="manual-audio-cues" maxlength="5000" placeholder="Leave blank if no additional cues are available."></textarea>
+      <button id="suggest-audio-as-units" class="action" type="button" disabled>Suggest AS-units from transcript and cues</button>
+      <p id="audio-as-unit-status" class="hint" role="status">Transcribe audio before requesting suggestions.</p>
+      <label>Suggested AS-unit segments</label>
+      <div id="as-units" class="output">Suggestions will appear here.</div>
+      <p id="audio-boundary-note" class="hint">Original AI Unicode character positions only; not research word-level positions. Positions are not recalculated after edits.</p>
+      <ol id="audio-boundary-list" aria-label="Original AI boundary positions"></ol>
       <label for="reviewed-segments">Reviewed AS-unit segments (JSON string array)</label>
       <textarea id="reviewed-segments" rows="6" disabled placeholder='["one exact transcript segment", " another segment"]'></textarea>
       <p class="hint">Keep all transcript characters, whitespace, and punctuation across the segments. Audio is not saved.</p>
@@ -107,6 +113,11 @@
     const wordOutput = document.getElementById('audio-words');
     const prosodyOutput = document.getElementById('prosody');
     const reviewedSegments = document.getElementById('reviewed-segments');
+    const suggestAudioButton = document.getElementById('suggest-audio-as-units');
+    const audioAsUnitStatus = document.getElementById('audio-as-unit-status');
+    const audioSegmentsOutput = document.getElementById('as-units');
+    const audioBoundaryList = document.getElementById('audio-boundary-list');
+    const manualAudioCues = document.getElementById('manual-audio-cues');
     const saveButton = document.getElementById('save-transcript');
     const savedTranscriptId = document.getElementById('saved-transcript-id');
     const saveStatus = document.getElementById('save-status');
@@ -169,7 +180,61 @@
       }).join('\n');
     }
 
-    audioTranscript.addEventListener('input', renderProsodicCues);
+    function clearAudioSuggestion() {
+      audioSegmentsOutput.textContent = '';
+      audioBoundaryList.replaceChildren();
+    }
+
+    suggestAudioButton.addEventListener('click', async () => {
+      if (!originalTranscript || !sourceWords.length) return;
+      suggestAudioButton.disabled = true;
+      audioAsUnitStatus.textContent = 'Requesting acoustically grounded suggestions…';
+      clearAudioSuggestion();
+      try {
+        const response = await fetch('/suggest-as-units', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            original_transcript: originalTranscript,
+            transcript: audioTranscript.value,
+            words: sourceWords,
+            boundary_cues: sourceCues,
+            manual_prosodic_cues: manualAudioCues.value.trim() ? manualAudioCues.value : null
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || 'AS-unit suggestions are unavailable.');
+        audioSegmentsOutput.textContent = result.segments.join(' | ');
+        reviewedSegments.value = JSON.stringify(result.segments, null, 2);
+        reviewedSegments.disabled = false;
+        saveButton.disabled = false;
+        result.boundary_positions.forEach((position) => {
+          const item = document.createElement('li');
+          item.textContent = `Original AI boundary after Unicode character ${position}`;
+          audioBoundaryList.appendChild(item);
+        });
+        const statusText = {
+          not_supplied: 'No acoustic or manual prosodic evidence was supplied.',
+          user_supplied: 'Manual prosodic notes supplied.',
+          acoustic_supplied: 'Whisper timings and librosa cues supplied; unknown cues remain unknown.',
+          acoustic_and_user_supplied: 'Whisper timings, librosa cues, and manual notes supplied; unknown cues remain unknown.'
+        };
+        audioAsUnitStatus.textContent = statusText[result.prosody_status]
+          || 'Suggestions returned. Review and correct the segments before saving.';
+        saveStatus.textContent = 'Review and correct the suggested segments, then save.';
+      } catch (error) {
+        audioAsUnitStatus.textContent = error instanceof TypeError
+          ? 'Unable to reach AS-unit suggestions.' : error.message;
+      } finally {
+        suggestAudioButton.disabled = false;
+      }
+    });
+
+    audioTranscript.addEventListener('input', () => {
+      renderProsodicCues();
+      if (originalTranscript && audioTranscript.value !== originalTranscript) {
+        audioAsUnitStatus.textContent = 'Transcript edited. Request suggestions again or correct the segments so they reconstruct the edited transcript.';
+      }
+    });
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       audioButton.disabled = true;
@@ -186,6 +251,10 @@
         savedEditedText = null;
         updateQuestionAvailability();
         audioTranscript.value = result.transcript;
+        suggestAudioButton.disabled = false;
+        manualAudioCues.value = '';
+        clearAudioSuggestion();
+        audioAsUnitStatus.textContent = 'Transcript ready. Request suggestions when ready.';
         reviewedSegments.value = JSON.stringify([result.transcript], null, 2);
         reviewedSegments.disabled = false;
         saveButton.disabled = false;
@@ -257,6 +326,10 @@
         savedEditedText = result.edited_transcript;
         sourceWords = result.words;
         sourceCues = result.boundary_cues;
+        suggestAudioButton.disabled = false;
+        manualAudioCues.value = '';
+        clearAudioSuggestion();
+        audioAsUnitStatus.textContent = 'Saved review reopened. Original AI positions are not stored.';
         reviewedSegments.value = JSON.stringify(result.reviewed_segments, null, 2);
         reviewedSegments.disabled = false;
         saveButton.disabled = false;

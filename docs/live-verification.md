@@ -1,6 +1,6 @@
 # Live Neon and provider verification
 
-Task 4 is implemented with mocked database connections and mocked provider calls. Run live checks only after securely supplying the required credentials; automated tests must remain mocked and must not incur API charges.
+Tasks 4 and 5 use mocked database connections and mocked provider calls in automated tests. Live checks below use only the explicitly approved synthetic transcript. Automated tests must remain mocked and must not incur API charges.
 
 ## Neon roles and migrations
 
@@ -24,35 +24,35 @@ Configure these environment variables in a private shell for local verification,
 
 - `DATABASE_URL`: restricted Neon runtime connection string.
 - `EMBEDDING_API_TOKEN`, `EMBEDDING_API_GATEWAY`, `EMBEDDING_MODEL`: an OpenAI-compatible external embedding service. The configured model must return exactly 1,536 finite numeric dimensions per input; the schema uses `vector(1536)`.
-- `LLM_API_TOKEN`, `LLM_API_GATEWAY`, `LLM_MODEL`: the external Pydantic AI configuration used to produce AS-unit suggestions and answers from retrieved passages. The gateway must implement the OpenAI Responses API; structured function-tool requests set reasoning effort to `none`.
+- `LLM_API_TOKEN`, `LLM_API_GATEWAY`, `LLM_MODEL`: the external Pydantic AI configuration used for AS-unit suggestions and answers from retrieved passages. The gateway must implement the OpenAI Responses API; structured function-tool requests set reasoning effort to `none`.
 
-Do not put credentials in this repository, `.env`, command output, test fixtures, or browser requests. Do not configure an embedding model downloaded or run locally. No credentials or service resources are included in this change.
-
-The intended embedding provider/model has not yet been selected or verified live. The 1,536-dimension schema is an implementation constraint, not a confirmed match to a provider. Confirm the selected external model returns 1,536 values per input before live indexing; if it does not, resolve the dimension/schema change before using it.
-
-The deployed application is a public demonstration intended for synthetic or non-sensitive data only. Transcript IDs select records; they are not user authentication or a user-specific access-control system. Do not use sensitive participant recordings, private research transcripts, or identifying annotations.
+Do not put credentials in this repository, `.env`, command output, test fixtures, or browser requests. Do not configure a local embedding model. The public application is intended for synthetic or non-sensitive data only. Transcript IDs select records; they are not user authentication or a user-specific access-control system.
 
 ## Verification sequence
 
 1. Securely set `DATABASE_MIGRATION_URL` in the setup shell and run `python -m app.migrations` once. Confirm it reports no error; the runner is idempotent and records applied migration filenames.
 2. Apply the runtime-role grants above. In a separate application shell, set only `DATABASE_URL` and the embedding/LLM provider variables.
-3. Start the app, save a short synthetic transcript, ask a question answerable from it, and verify each returned citation's transcript ID, chunk ID, character offsets, and excerpt against the saved text.
-4. Ask a question unsupported by that transcript and verify the app returns its abstention with no source references. Change and save the transcript, then ask again against the new saved transcript ID to verify the edited version is embedded.
-5. Confirm a database outage, missing provider configuration, and provider timeout produce safe messages without connection strings, credentials, transcript content, or raw provider errors.
+3. Save a short synthetic transcript, ask a question answerable from it, and verify the returned citation's transcript ID, character offsets, and exact excerpt against the saved text.
+4. Ask an unsupported question against the same transcript and verify the application's abstention has no source references.
+5. For a live AS-unit check, request structured suggestions for synthetic transcript text with linked timestamps and cues; verify exact reconstruction and the returned UI boundary positions.
+6. Confirm a database outage, missing provider configuration, and provider timeout produce safe messages without connection strings, credentials, transcript content, or raw provider errors.
 
 ## Verification status
 
-Completed locally with synthetic data against the configured Neon database and external gateways:
+### Completed live verification
 
-- The selected LLM model was `gpt-6-luna`; the embedding model was `text-embedding-3-small`. The embedding model returned vectors accepted by the current 1,536-dimensional schema.
-- Saved a synthetic transcript, asked a question supported by it, and received the answer “The kite landed beside a blue bench.” The returned source matched the saved transcript ID, character offsets, and exact excerpt.
-- Asked “Who flew the kite?” against that same transcript. The application returned its insufficient-evidence abstention with no citations.
-- Diagnosed the HTTP 400: `gpt-6-luna` does not support function tools with `reasoning_effort` on `/v1/chat/completions`. The integration now uses Pydantic AI's OpenAI Responses model with `openai_reasoning_effort="none"`, preserving structured function-tool output and validation. AS-unit suggestions and Q&A share this model configuration; the regression test exercises the structured AS-unit output and validation retry.
+- Selected LLM: `gpt-6-luna`. Selected embedding model: `text-embedding-3-small`. The embedding model returned vectors accepted by the existing 1,536-dimensional schema during live indexing.
+- Saved a synthetic transcript, asked a supported question, and received the answer `The kite landed beside a blue bench.` The returned source matched the saved transcript ID, offsets, and excerpt.
+- The live insufficient-evidence check against the existing synthetic transcript already passed during PR #7 verification: the application returned its abstention with no citations. This result was preserved; no additional live request was made for Task 5.
+- The HTTP 400 root cause was that `gpt-6-luna` does not support function tools with `reasoning_effort` through `/v1/chat/completions`. The compatibility fix constructs Pydantic AI's OpenAI Responses model and sets `openai_reasoning_effort="none"`, retaining structured function-tool output and validation.
+- Q&A and AS-unit annotation both call the shared `configured_model()` factory. Focused mocked regression coverage exercises AS-unit structured output, exact reconstruction, and the bounded validation retry. This confirms the AS-unit agent uses the same Responses configuration in code; no live AS-unit request has been made.
+- Local verification: all 107 pytest tests passed; Ruff and mypy passed. Automated model/database tests use synthetic data and mocks and make no live provider requests.
 
-Pending live checks:
+### Pending live verification
 
 - Run and verify the explicit migration command with `DATABASE_MIGRATION_URL` in the setup environment.
-- Verify safe behavior during a database outage, missing provider configuration, and provider timeout against live services.
+- Verify the AS-unit structured-output call against the live gateway with synthetic transcript, timings, and cues.
+- Verify safe behavior during a live database outage, missing provider configuration, and provider timeout.
 - Verify the deployed Cloud Run service's Secret Manager bindings and request handling. The completed Q&A checks used the local application environment.
 
-Automated tests remain synthetic and mocked; they make no live model requests. No participant data or private transcript was used. Live-check credentials were read from the environment only and were not written to files or logs.
+Live-check credentials are read from the environment only and are not written to files or logs. No participant data or private transcript is used. Automated tests remain synthetic and mocked and make no live model requests.
