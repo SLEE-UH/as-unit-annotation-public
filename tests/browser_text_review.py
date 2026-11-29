@@ -36,11 +36,20 @@ def check_text_review():
                     route.fulfill(status=200, content_type='application/json', body=json.dumps({
                         'transcript': text, 'segments': segments,
                         'boundary_positions': [15], 'prosody_status': 'not_supplied'}))
-            elif path == '/analyze':
+            elif path == '/transcribe':
                 route.fulfill(status=200, content_type='application/json', body=json.dumps({
-                    'transcript': '[Placeholder transcript]',
-                    'prosodic_features': '[Placeholder prosody]',
-                    'as_unit_annotation': '[Placeholder annotation]'}))
+                    'transcript': 'Hello there again.',
+                    'words': [
+                        {'index': 0, 'text': ' Hello', 'start': 0.0, 'end': 0.2},
+                        {'index': 1, 'text': ' there', 'start': 0.3, 'end': 0.5},
+                        {'index': 2, 'text': ' again.', 'start': 0.8, 'end': 1.0},
+                    ],
+                    'boundary_cues': [
+                        {'left_word_index': 0, 'right_word_index': 1,
+                         'pause_duration_ms': 600, 'pitch_direction': 'falling'},
+                        {'left_word_index': 1, 'right_word_index': 2,
+                         'pause_duration_ms': 650, 'pitch_direction': 'rising'},
+                    ]}))
             else:
                 route.abort()
 
@@ -71,15 +80,22 @@ def check_text_review():
         expect(page.locator('#boundary-list')).to_be_empty()
         expect(page.locator('#text-review')).to_be_disabled()
         expect(page.locator('#text-form button')).to_be_enabled()
-        page.locator('#audio').set_input_files({'name': 'synthetic.wav',
-                                              'mimeType': 'audio/wav', 'buffer': b'test'})
+        page.locator('#audio').set_input_files({'name': 'synthetic.mp3',
+                                              'mimeType': 'audio/mpeg', 'buffer': b'test'})
         page.locator('#analysis-form button').click()
-        expect(page.locator('#status')).to_contain_text('No audio was analyzed.')
-        expect(page.locator('#transcript')).to_have_text('[Placeholder transcript]')
+        expect(page.locator('#status')).to_have_text('Transcript and acoustic cues received.')
+        expect(page.locator('#audio-transcript')).to_have_value('Hello there again.')
+        expect(page.locator('#prosody')).to_contain_text('600 ms')
+        page.locator('#audio-transcript').fill('Hello there right again.')
+        expect(page.locator('#prosody')).to_contain_text('unknown (transcript edit changed this word boundary)')
+        expect(page.locator('#prosody')).to_contain_text('600 ms')
+        page.locator('#audio-transcript').fill('Hello again there.')
+        expect(page.locator('#prosody')).to_contain_text('unknown (transcript edit changed this word boundary)')
+        expect(page.locator('#prosody')).not_to_contain_text('650 ms')
         assert not failures
         browser.close()
     print('Browser check passed: Unicode, literal HTML, missing cues, local edits, '
-          'unchanged positions, safe failure, and audio placeholder.')
+          'safe failure, transcript editing, and acoustic cue alignment.')
 
 
 if __name__ == '__main__':
