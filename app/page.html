@@ -25,6 +25,7 @@
   <main>
     <h1>Automatic AS-unit Parser</h1>
     <p class="note">Transcribe English MP3 audio, review transcript-linked acoustic cues, and request provisional AS-unit suggestions.</p>
+    <p class="hint">Public demonstration: use synthetic or non-sensitive data only. Transcript IDs select records; they are not user authentication. Do not submit private research or identifying information.</p>
 
     <section aria-labelledby="text-title">
       <h2 id="text-title">AI AS-unit Suggestions from Text</h2>
@@ -84,6 +85,19 @@
       <button id="reopen-transcript" class="action" type="button">Reopen saved transcript</button>
       <p id="save-status" class="hint" role="status">Saved records include transcript text, word timings, prosodic cues, and reviewed segments.</p>
     </section>
+
+    <section aria-labelledby="qa-title">
+      <h2 id="qa-title">4. Transcript Q&amp;A</h2>
+      <p class="hint">Questions use only the saved transcript identified above. Answers show the source excerpt and character offsets used as evidence.</p>
+      <form id="qa-form">
+        <label for="qa-question">Question about the selected saved transcript</label>
+        <textarea id="qa-question" maxlength="2000" required></textarea>
+        <button id="qa-button" class="action" type="submit" disabled>Ask about transcript</button>
+      </form>
+      <p id="qa-status" class="hint" role="status">Save or reopen a transcript, then ask a question.</p>
+      <div id="qa-answer" class="output" aria-live="polite"></div>
+      <ol id="qa-sources" aria-label="Answer source passages"></ol>
+    </section>
   </main>
   <script>
     const form = document.getElementById('analysis-form');
@@ -96,9 +110,27 @@
     const saveButton = document.getElementById('save-transcript');
     const savedTranscriptId = document.getElementById('saved-transcript-id');
     const saveStatus = document.getElementById('save-status');
+    const qaForm = document.getElementById('qa-form');
+    const qaButton = document.getElementById('qa-button');
+    const qaQuestion = document.getElementById('qa-question');
+    const qaStatus = document.getElementById('qa-status');
+    const qaAnswer = document.getElementById('qa-answer');
+    const qaSources = document.getElementById('qa-sources');
     let originalTranscript = '';
     let sourceWords = [];
     let sourceCues = [];
+    let savedTextId = '';
+    let savedEditedText = null;
+
+    function updateQuestionAvailability() {
+      const selectedId = savedTranscriptId.value.trim();
+      const hasUnsavedEdits = selectedId && selectedId === savedTextId
+        && savedEditedText !== null && audioTranscript.value !== savedEditedText;
+      qaButton.disabled = !selectedId || Boolean(hasUnsavedEdits);
+      if (hasUnsavedEdits) {
+        qaStatus.textContent = 'Save the transcript edits before asking about this saved version.';
+      }
+    }
 
     function transcriptTokens(value) {
       return [...value.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)].map((match) => match[0].toLocaleLowerCase());
@@ -149,6 +181,10 @@
         sourceWords = result.words;
         sourceCues = result.boundary_cues;
         originalTranscript = result.transcript;
+        savedTranscriptId.value = '';
+        savedTextId = '';
+        savedEditedText = null;
+        updateQuestionAvailability();
         audioTranscript.value = result.transcript;
         reviewedSegments.value = JSON.stringify([result.transcript], null, 2);
         reviewedSegments.disabled = false;
@@ -192,6 +228,9 @@
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || 'Transcript storage is unavailable.');
         savedTranscriptId.value = result.id;
+        savedTextId = result.id;
+        savedEditedText = audioTranscript.value;
+        updateQuestionAvailability();
         saveStatus.textContent = 'Transcript and reviewed AS-unit annotation saved.';
       } catch (error) {
         saveStatus.textContent = error instanceof TypeError
@@ -214,6 +253,8 @@
         if (!response.ok) throw new Error(result.detail || 'Saved transcript could not be loaded.');
         originalTranscript = result.original_transcript;
         audioTranscript.value = result.edited_transcript;
+        savedTextId = result.id;
+        savedEditedText = result.edited_transcript;
         sourceWords = result.words;
         sourceCues = result.boundary_cues;
         reviewedSegments.value = JSON.stringify(result.reviewed_segments, null, 2);
@@ -223,10 +264,56 @@
           `${word.text.trim()} (${word.start.toFixed(2)}–${word.end.toFixed(2)} s)`
         ).join('\n');
         renderProsodicCues();
+        updateQuestionAvailability();
         saveStatus.textContent = 'Saved transcript and corrected annotation reopened.';
       } catch (error) {
         saveStatus.textContent = error instanceof TypeError
           ? 'Unable to reach transcript storage.' : error.message;
+      }
+    });
+
+    audioTranscript.addEventListener('input', updateQuestionAvailability);
+    savedTranscriptId.addEventListener('input', updateQuestionAvailability);
+
+    qaForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const transcriptId = savedTranscriptId.value.trim();
+      if (!transcriptId) {
+        qaStatus.textContent = 'Save or reopen a transcript before asking a question.';
+        return;
+      }
+      qaButton.disabled = true;
+      qaStatus.textContent = 'Searching the selected transcript…';
+      qaAnswer.textContent = '';
+      qaSources.replaceChildren();
+      try {
+        const response = await fetch(`/transcripts/${encodeURIComponent(transcriptId)}/questions`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: qaQuestion.value })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          const messages = {
+            404: 'Saved transcript was not found.',
+            422: 'Enter a question of at most 2,000 characters.',
+            503: 'Transcript question answering is temporarily unavailable.'
+          };
+          throw new Error(messages[response.status] || 'Transcript question answering failed.');
+        }
+        qaAnswer.textContent = result.answer;
+        result.sources.forEach((source) => {
+          const item = document.createElement('li');
+          item.textContent = `Transcript ${source.transcript_id}, chunk ${source.chunk_index}, characters ${source.start_char}–${source.end_char}: ${source.excerpt}`;
+          qaSources.appendChild(item);
+        });
+        qaStatus.textContent = result.sources.length
+          ? 'Answer returned with transcript source references.'
+          : 'No supporting passage was found in this transcript.';
+      } catch (error) {
+        qaStatus.textContent = error instanceof TypeError
+          ? 'Unable to reach transcript question answering.' : error.message;
+      } finally {
+        updateQuestionAvailability();
       }
     });
 

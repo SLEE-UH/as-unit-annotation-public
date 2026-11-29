@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-28-transcription-retrieval-prosody-design.md`
 
-**Current authorized increment:** complete transient MP3 validation/transcription and librosa prosody; then implement Neon schema and linked persistence for transcript text, word timings, prosodic cues, and reviewed AS-unit segments with reload by ID. Do not implement Q&A, evaluation, or deployment in this increment.
+**Current authorized increment:** implement Task 4, transcript Q&A with pgvector, on the completed transcription/prosody and Neon persistence work. Stop before Task 5; do not implement evaluation or deployment here.
 
 ## Global Constraints
 
@@ -60,7 +60,7 @@
 - [x] Wire the sequential 16 kHz mono decode/resample and librosa extraction into the upload flow; audio remains in memory only for the response.
 - [x] Run focused transcription/prosody tests and the combined suite; the final complete suite passed.
 
-### Task 3: Neon schema and linked persistence (current increment)
+### Task 3: Neon schema and linked persistence (implemented)
 
 **Interfaces:** `POST /transcripts` validates and saves original/edited transcript text, linked word timestamps and word-pair prosodic cues, and exact reviewed segments. `GET /transcripts/{id}` reloads those records by UUID. Uploaded audio is not accepted by either persistence operation.
 
@@ -68,11 +68,14 @@
 - [x] Implement the minimum idempotent PostgreSQL schema and atomic linked persistence; return records through the reload API after a new connection is opened.
 - [x] Sanitize database configuration and operation failures; do not expose connection strings or provider details.
 
-### Task 4: Transcript Q&A with pgvector (later increment)
+### Task 4: Transcript Q&A with pgvector (implemented)
 
-- [ ] Add mocked embedding/retrieval tests for nearest relevant chunks and source-reference identity; include empty retrieval and provider/database failure behavior.
-- [ ] Implement Neon pgvector access and external embedding API adapter with server-only configuration; adapt relevant Assignment 3 Pydantic AI chat behavior without attachments, model catalog, pricing, or unrelated UI.
-- [ ] Ensure retrieval failures return sanitized errors and do not create orphaned records.
+- [x] Add mocked embedding/retrieval tests for transcript chunk ranges, nearest relevant chunks, source-reference identity, empty retrieval, stale-index refresh, and provider/database failure behavior.
+- [x] Implement Neon pgvector access and an external embedding API adapter with server-only configuration; adapt Assignment 3's external chat/provider pattern without attachments, model catalog, pricing, or unrelated UI.
+- [x] Generate Pydantic AI answers from retrieved passages only and validate citations against returned chunk IDs; expose transcript ID, chunk ID, character offsets, and exact excerpt in the interface.
+- [x] Scope every retrieval query to the selected, existing transcript. Replace stale chunks transactionally only after all embeddings succeed; sanitize missing evidence and provider/database failures.
+- [x] Separate numbered schema migration execution (`DATABASE_MIGRATION_URL`) from runtime persistence/retrieval (`DATABASE_URL`); document least-privilege runtime grants and live verification in `docs/live-verification.md`.
+- [x] Integrate transcript Q&A into the existing browser page and verify the endpoint with mocked services.
 
 ### Task 5: AS-unit acoustic guidance and complete review flow (later increment)
 
@@ -98,4 +101,4 @@
 
 ## Handoff
 
-The Whisper/librosa and linked Neon persistence increments are implemented and verified locally. Q&A, complete AS-unit prompting integration, Pydantic Evals/Logfire, and deployment remain later sequential tasks.
+The Whisper/librosa, linked persistence, and transcript Q&A increments are implemented and locally verified with synthetic inputs and mocked providers/database. Live Neon and external API verification, AS-unit acoustic prompting integration, Pydantic Evals/Logfire, and deployment remain later sequential tasks.

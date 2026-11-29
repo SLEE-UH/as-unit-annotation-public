@@ -30,6 +30,16 @@ from app.database import (
     save_transcript,
 )
 from app.prosody import BoundaryCue, extract_prosody
+from app.retrieval import (
+    AnswerResponse,
+    EmbeddingUnavailable,
+    QuestionRequest,
+    RetrievalUnavailable,
+    TranscriptNotFound,
+)
+from app.retrieval import (
+    answer_question as answer_transcript_question,
+)
 from app.transcription import (
     AudioTooLongError,
     InvalidAudioError,
@@ -146,3 +156,17 @@ async def load_saved_transcript(transcript_id: UUID) -> SavedTranscript:
     if record is None:
         raise HTTPException(404, "Saved transcript was not found.")
     return record
+
+
+@app.post("/transcripts/{transcript_id}/questions", response_model=AnswerResponse)
+async def ask_transcript_question(
+    transcript_id: UUID,
+    request: QuestionRequest,
+) -> AnswerResponse:
+    """Answer using passages retrieved only from the selected saved transcript."""
+    try:
+        return await answer_transcript_question(transcript_id, request.question)
+    except TranscriptNotFound:
+        raise HTTPException(404, "Saved transcript was not found.") from None
+    except (EmbeddingUnavailable, RetrievalUnavailable, DatabaseUnavailable):
+        raise HTTPException(503, "Transcript question answering is temporarily unavailable.") from None
