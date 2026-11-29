@@ -4,12 +4,13 @@ This project is an Automatic AS-unit Annotation Application for linguists and sp
 
 ## Layout
 - `app/main.py`: FastAPI routes, page delivery, request/response handling. Keep business rules out of this file.
-- `app/page.html`: UI modeled on the upload, transcript/AS-unit review, and result download areas in the proposal.
+- `app/page.html`: upload, editable transcript, source-grounded Q&A, AS-unit review, save, and reopen interface.
 - `app/transcription.py`: lazy faster-whisper `base.en` CPU/int8 transcription, in-memory 120-second MP3 validation, and word timestamps; never retain uploaded audio.
 - `app/prosody.py`: 16 kHz mono librosa RMS silence and `pyin` F0 extraction, word-boundary association, and unknown-cue behavior after invalid transcript edits.
-- `app/retrieval.py`: external embedding API and Neon pgvector retrieval with source references.
-- `app/database.py` and `database/migrations/`: Neon PostgreSQL schema and linked transcript, word timing, prosodic cue, and reviewed annotation persistence; no audio records.
-- `app/agent.py`: Pydantic AI schemas, server-only model configuration, structured AS-unit suggestions and transcript-grounded Q&A, bounded validation retries and safe failures.
+- `app/database.py` and `database/migrations/`: Neon PostgreSQL runtime persistence and numbered schema changes; runtime connections never apply DDL, and no audio records are stored.
+- `app/migrations.py`: explicit schema migration runner using a separate migration-role connection.
+- `app/retrieval.py`: transcript chunking, external embeddings, selected-transcript pgvector retrieval, and verifiable source references.
+- `app/agent.py`: Pydantic AI schemas, server-only model configuration, structured AS-unit suggestions and source-grounded Q&A, bounded validation retries and safe failures.
 - `app/rules.py`: plain Python rules, exact segment reconstruction, Unicode UI boundary offsets, and deterministic annotation rules, without FastAPI or LLM imports.
 - `tests/`: preserved skeleton tests and synthetic rule/API/agent/audio/prosody/database tests; `conftest.py` blocks real model requests.
 - `evals/`: versioned synthetic Pydantic Evals cases, separate three-shot examples, deterministic evaluators, LLM-judge rubric, and human comparisons. Logfire captures trace structure/case IDs/scores only.
@@ -31,6 +32,7 @@ This project is an Automatic AS-unit Annotation Application for linguists and sp
 ## Privacy
 
 - Use only public repository content and synthetic test data. Never add real participant recordings, transcripts, annotations, identifying metadata, private datasets, personal identifying information, personal email addresses, or credentials. Preserve existing anonymization.
+- The public application is for synthetic or non-sensitive demonstration data only. Transcript IDs select records; they are not user authentication. Do not imply per-user authorization or use sensitive participant/research data.
 - Before every commit, verify both effective author and committer use the verified account GitHub no-reply identity; check environment overrides without displaying values. Preserve existing history.
 - Inspect proposed code, documentation, configuration, generated files, logs, and Git metadata for privacy risks. Report only affected files and issue status, never sensitive values.
 - Commit only when explicitly authorized. Push, PR creation, merges, and GitHub Actions changes require explicit user approval; never merge automatically.
@@ -55,6 +57,10 @@ uv run pytest
 - Real AI calls require explicit authorization for a live demonstration; automated tests always block real model requests and use mocks. Do not log or persist input text, cues, outputs, credentials, or raw provider errors.
 - Tests must not make real model requests or incur API charges. Later use Pydantic AI `TestModel` with `override_allow_model_requests(False)` where relevant.
 - Read `LLM_API_TOKEN`, `LLM_API_GATEWAY`, and `LLM_MODEL` only from the environment when needed. Never put secrets in source files or commit `.env`.
+- Read `EMBEDDING_API_TOKEN`, `EMBEDDING_API_GATEWAY`, and `EMBEDDING_MODEL` only from the environment when needed. Embeddings use an external OpenAI-compatible API and must have 1,536 dimensions. Never use local embedding models.
+- Treat 1,536 dimensions as the current schema constraint, not a provider compatibility claim; live verification must confirm the selected model returns that dimension.
+- Use `DATABASE_MIGRATION_URL` only for the explicit `python -m app.migrations` setup command. Cloud Run request handling uses only the restricted `DATABASE_URL` runtime role; do not grant that role schema, extension, or DDL privileges.
+- Q&A requires a saved transcript ID, validates that the record exists, and includes that transcript ID in every chunk index/search operation. The app has no account layer; the ID selects the requested record.
 - Do not use actual human-participant research recordings. Project audio must be self-recorded and nonsensitive as the proposal specifies.
 - Do not store original uploaded audio as a persistent record; the proposal limits retained records to transcript, prosody and annotations.
 - Run `uv run ruff check`, `uv run mypy`, and `uv run pytest` after changes and report actual outcomes. Do not report success if any check failed.
