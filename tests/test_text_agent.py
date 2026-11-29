@@ -4,9 +4,11 @@ import asyncio
 import json
 from contextlib import asynccontextmanager
 
+import httpx
 import pytest
 from pydantic import ValidationError
 from pydantic_ai.messages import ModelResponse, ToolCallPart
+from pydantic_ai.models import override_allow_model_requests
 from pydantic_ai.models.function import FunctionModel
 
 from app import agent
@@ -25,6 +27,56 @@ def install_model(monkeypatch, function):
 
 def response(info, args):
     return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, args)])
+
+
+def test_reasoning_effort_none_preserves_structured_validation(monkeypatch):
+    monkeypatch.setenv('LLM_API_TOKEN', 'synthetic-token')
+    monkeypatch.setenv('LLM_API_GATEWAY', 'https://gateway.example.invalid/v1')
+    monkeypatch.setenv('LLM_MODEL', 'gpt-6-luna')
+    requests = []
+
+    def response(request):
+        body = json.loads(request.content)
+        requests.append(body)
+        assert request.url.path == '/v1/responses'
+        assert body['reasoning']['effort'] == 'none'
+        tool = next(tool for tool in body['tools'] if tool['type'] == 'function')
+        segments = ['rewritten'] if len(requests) == 1 else ['Hi.']
+        return httpx.Response(200, json={
+            'id': f'resp_{len(requests)}',
+            'object': 'response',
+            'created_at': 1,
+            'model': 'gpt-6-luna',
+            'output': [{
+                'id': f'fc_{len(requests)}',
+                'type': 'function_call',
+                'status': 'completed',
+                'call_id': f'call_{len(requests)}',
+                'name': tool['name'],
+                'arguments': json.dumps({'segments': segments}),
+            }],
+            'parallel_tool_calls': False,
+            'tool_choice': 'auto',
+            'tools': body['tools'],
+        })
+
+    real_async_openai = agent.AsyncOpenAI
+    transport = httpx.MockTransport(response)
+
+    def mock_async_openai(*args, **kwargs):
+        kwargs['http_client'] = httpx.AsyncClient(transport=transport)
+        return real_async_openai(*args, **kwargs)
+
+    monkeypatch.setattr(agent, 'AsyncOpenAI', mock_async_openai)
+
+    async def check_output():
+        with override_allow_model_requests(True):
+            result = await agent.suggest_as_units(agent.TextAnalysisRequest(transcript='Hi.'))
+        assert result.segments == ['Hi.']
+
+    asyncio.run(check_output())
+    assert len(requests) == 2
+    assert all(any(tool['type'] == 'function' for tool in body['tools']) for body in requests)
 
 
 @pytest.mark.parametrize('text', ['', ' \n', 'x' * 5001])
