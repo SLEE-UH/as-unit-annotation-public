@@ -17,7 +17,7 @@ The application accepts an English MP3 up to 120 seconds, transcribes it with fa
 
 ## 4. Sample input set
 
-Development and automated tests use synthetic transcripts, synthetic waveforms/cue descriptions, and mocked model responses. Human evaluation references use synthetic cases. Project audio, if used for a live demonstration, must be self-recorded and nonsensitive. Do not use participant recordings, private transcripts, identifying annotations, or private research datasets.
+Development and automated tests use synthetic transcripts, synthetic waveforms/cue descriptions, and mocked model responses. Human evaluation references use synthetic cases. The public application is a demonstration intended for synthetic or non-sensitive data only. Transcript IDs select records but are not user authentication or user-specific authorization. Project audio, if used for a live demonstration, must be self-recorded and nonsensitive. Do not use participant recordings, private transcripts, identifying annotations, or private research datasets.
 
 ## 5. Expected result and value
 
@@ -37,7 +37,7 @@ The broader proposed workflow remains Upload Audio, Transcript & AS-unit Annotat
 
 ## 8. Data source and access
 
-Application records contain original and edited transcript text, word timestamps, derived prosodic cues, reviewed annotations, and transcript chunks/embeddings needed for retrieval. These linked records can be reopened by transcript ID after restart. Uploaded audio is transient and not stored. Use server-side external LLM and embedding API configuration; do not log prompts, transcripts, acoustic cues, model outputs, credentials, or raw provider errors. Logfire traces must omit content and binary payloads and retain only trace structure, case IDs, and scores. Use synthetic data for tests/evaluation; project recordings must be self-recorded and nonsensitive. Provider-side retention is governed by selected service settings and terms.
+Application records contain original and edited transcript text, word timestamps, derived prosodic cues, reviewed annotations, and transcript chunks/embeddings needed for retrieval. These linked records can be reopened by transcript ID after restart. Q&A validates the selected saved transcript and filters every vector query to that transcript ID; it does not search a global corpus. The application has no account layer, so the selected transcript ID is the record-selection handle. Uploaded audio is transient and not stored. Use server-side external LLM and embedding API configuration; do not log prompts, transcripts, acoustic cues, model outputs, credentials, or raw provider errors. Logfire traces must omit content and binary payloads and retain only trace structure, case IDs, and scores. Use synthetic data for tests/evaluation; project recordings must be self-recorded and nonsensitive. Provider-side retention is governed by selected service settings and terms.
 
 ## 9. Core features
 
@@ -47,7 +47,7 @@ Application records contain original and edited transcript text, word timestamps
 
 ## 10. LLM role
 
-Use configured external LLM and embedding APIs through Pydantic AI for AS-unit suggestions and transcript Q&A. Store transcript passages and vectors in Neon PostgreSQL with pgvector. Credentials and provider settings are read only on the server from Secret Manager in Cloud Run and from the environment during development. Never commit credentials or return them to the browser.
+Use configured external LLM and embedding APIs through Pydantic AI for AS-unit suggestions and transcript Q&A. The embedding adapter calls an external OpenAI-compatible API; it does not load a local model. Store transcript passages and 1,536-dimensional vectors in Neon PostgreSQL with pgvector. This dimension is the current schema constraint; the intended external embedding provider/model remains pending live verification. Confirm its output dimension before live indexing. Refresh a transcript's chunks whenever their stored content hash does not match the selected edited transcript. Pydantic AI receives only the selected transcript's nearest passages and returns chunk IDs; the server validates cited IDs and maps them to saved transcript IDs, exact character offsets, and excerpts. Credentials and provider settings are read only on the server from Secret Manager in Cloud Run and from the environment during development. Never commit credentials or return them to the browser.
 
 The AS-unit prompt uses Foster et al. (2000): an AS-unit is a single utterance composed of an independent clause or subclausal unit and any related subordinate clauses; independent subclausal units typical of speech are included. Coordinate verb phrases are normally within one AS-unit. The first phrase marked by falling or rising intonation followed by a pause of at least 500 ms is treated as a separate AS-unit, but a pause of 500 ms alone is insufficient. Use syntax and available prosodic evidence together; missing or ambiguous evidence is unknown and is never invented. Preserve transcript content exactly.
 
@@ -71,7 +71,7 @@ Save linked original/edited transcript, derived and optional manual prosodic cue
 
 ## 13. Searchable text
 
-Chunk and embed the selected saved transcript using an external embedding API. Retrieve relevant passages with pgvector for transcript-based Q&A. Answers cite source transcript chunk identifiers and character offsets. Reopening a saved transcript also reopens its corrected AS-unit annotation.
+Chunk and embed the selected saved transcript using an external embedding API. Retrieve relevant passages with pgvector using a transcript-scoped predicate, and answer through Pydantic AI using only those passages. Answers cite source transcript ID, chunk ID, character offsets, and exact excerpts. If there are no passages or the model reports insufficient evidence, return a clear abstention without citations. Stale chunks are replaced atomically only after embeddings have been returned successfully. Reopening a saved transcript also reopens its corrected AS-unit annotation.
 
 ## 14. Human review
 
