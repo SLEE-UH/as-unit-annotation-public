@@ -43,15 +43,26 @@ def sample_request() -> TranscriptSaveRequest:
 
 
 class FakeCursor:
-    def __init__(self, row=None, rows=None):
+    def __init__(self, row=None, rows=None, connection=None):
         self.row = row
         self.rows = rows or []
+        self.connection = connection
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return None
 
     def fetchone(self):
         return self.row
 
     def fetchall(self):
         return self.rows
+
+    def executemany(self, statement, parameters):
+        for params in parameters:
+            self.connection.execute(statement, params)
 
 
 class FakeConnection:
@@ -111,9 +122,8 @@ class FakeConnection:
             return FakeCursor(row={"id": annotation[0], "segments": json.loads(annotation[2])})
         return FakeCursor()
 
-    def executemany(self, statement, parameters):
-        for params in parameters:
-            self.execute(statement, params)
+    def cursor(self):
+        return FakeCursor(connection=self)
 
     def close(self):
         self.closed = True
@@ -166,26 +176,23 @@ def test_failed_annotation_insert_rolls_back_all_linked_rows(monkeypatch):
     connection = FakeConnection()
     connection.fail_on_annotation = True
     monkeypatch.setattr(database, "_connect", lambda: connection)
-    monkeypatch.setattr(database, "_SCHEMA_INITIALIZED", True)
-
     with pytest.raises(DatabaseUnavailable):
         save_transcript(sample_request())
 
     assert connection.shared == {}
 
 
-def test_schema_ddl_is_not_repeated_for_each_database_request(monkeypatch):
+def test_runtime_database_requests_do_not_apply_schema_ddl(monkeypatch):
     shared = {}
     first, second = FakeConnection(shared), FakeConnection(shared)
     connections = iter((first, second))
     monkeypatch.setattr(database, "_connect", lambda: next(connections))
-    monkeypatch.setattr(database, "_SCHEMA_INITIALIZED", False, raising=False)
     transcript_id = save_transcript(sample_request())
 
     loaded = get_transcript(transcript_id)
 
     assert loaded is not None
-    assert sum("CREATE TABLE" in sql for sql, _ in first.statements) == 4
+    assert not any("CREATE TABLE" in sql for sql, _ in first.statements)
     assert not any("CREATE TABLE" in sql for sql, _ in second.statements)
 
 
@@ -248,3 +255,39 @@ def test_migration_links_records_and_contains_no_audio_storage():
     assert "REFERENCES word_timestamps(transcript_id, word_index)" in migration
     assert "CREATE TABLE IF NOT EXISTS as_unit_annotations" in migration
     assert "audio BYTEA" not in migration
+
+
+def test_schema_migrations_use_separate_migration_connection(monkeypatch):
+    from app import migrations
+
+    class MigrationConnection(FakeConnection):
+        def __init__(self):
+            super().__init__()
+            self.urls = []
+
+        def execute(self, statement, params=None):
+            self.statements.append((statement, params))
+            if "SELECT 1 FROM schema_migrations" in statement:
+                return FakeCursor(row=None)
+            return FakeCursor()
+
+    connection = MigrationConnection()
+    monkeypatch.setenv("DATABASE_MIGRATION_URL", "postgresql://synthetic-migration.invalid/db")
+    monkeypatch.setattr("app.migrations.psycopg.connect", lambda url: connection)
+
+    applied = migrations.migrate_schema()
+
+    assert applied == ["001_initial.sql", "002_transcript_chunks.sql"]
+    sql = [statement for statement, _ in connection.statements]
+    assert any("CREATE TABLE IF NOT EXISTS schema_migrations" in statement for statement in sql)
+    assert any("CREATE EXTENSION IF NOT EXISTS vector" in statement for statement in sql)
+
+
+def test_migration_runner_requires_migration_role_configuration(monkeypatch):
+    from app.migrations import MigrationUnavailable, migrate_schema
+
+    monkeypatch.delenv("DATABASE_MIGRATION_URL", raising=False)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://synthetic-runtime.invalid/db")
+
+    with pytest.raises(MigrationUnavailable):
+        migrate_schema()
