@@ -19,7 +19,7 @@ from pydantic_ai.exceptions import (
     UserError,
 )
 from pydantic_ai.models import Model
-from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.models.openai import OpenAIResponsesModel, OpenAIResponsesModelSettings
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.usage import UsageLimits
 
@@ -113,7 +113,11 @@ async def configured_model() -> AsyncIterator[Model]:
     assert model_name is not None
     async with AsyncOpenAI(api_key=token, base_url=gateway, max_retries=0,
                            timeout=ANNOTATION_TIMEOUT) as client:
-        yield OpenAIChatModel(model_name, provider=OpenAIProvider(openai_client=client))
+        yield OpenAIResponsesModel(
+            model_name,
+            provider=OpenAIProvider(openai_client=client),
+            settings=OpenAIResponsesModelSettings(openai_reasoning_effort="none"),
+        )
 
 
 async def suggest_as_units(request: TextAnalysisRequest) -> TextAnalysisResponse:
