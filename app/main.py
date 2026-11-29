@@ -17,6 +17,7 @@ from app.agent import (
     AnnotationInvalid,
     AnnotationTimedOut,
     AnnotationUnavailable,
+    AsUnitAnalysisRequest,
     AudioAnalysisRequest,
     TextAnalysisRequest,
     TextAnalysisResponse,
@@ -83,7 +84,8 @@ async def analyze_audio(
     )
 
 
-Annotator = Callable[[TextAnalysisRequest], Awaitable[TextAnalysisResponse]]
+AnnotationRequest = TextAnalysisRequest | AsUnitAnalysisRequest
+Annotator = Callable[[AnnotationRequest], Awaitable[TextAnalysisResponse]]
 
 
 def get_annotator() -> Annotator:
@@ -96,6 +98,24 @@ async def analyze_text(
     annotate: Annotated[Annotator, Depends(get_annotator)],
 ) -> TextAnalysisResponse:
     """Analyze synthetic text; keep all provider configuration server-side."""
+    try:
+        return await annotate(request)
+    except AnnotationUnavailable:
+        raise HTTPException(503, "Text analysis is not configured on the server.") from None
+    except AnnotationTimedOut:
+        raise HTTPException(504, "Text analysis timed out. Please try again.") from None
+    except AnnotationInvalid:
+        raise HTTPException(502, "The model could not return valid segmentation.") from None
+    except AnnotationFailed:
+        raise HTTPException(502, "Text analysis is temporarily unavailable.") from None
+
+
+@app.post("/suggest-as-units", response_model=TextAnalysisResponse)
+async def suggest_audio_as_units(
+    request: AsUnitAnalysisRequest,
+    annotate: Annotated[Annotator, Depends(get_annotator)],
+) -> TextAnalysisResponse:
+    """Suggest segments using aligned word timings and acoustic evidence."""
     try:
         return await annotate(request)
     except AnnotationUnavailable:

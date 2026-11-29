@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-28-transcription-retrieval-prosody-design.md`
 
-**Current authorized increment:** implement Task 4, transcript Q&A with pgvector, on the completed transcription/prosody and Neon persistence work. Stop before Task 5; do not implement evaluation or deployment here.
+**Current authorized increment:** implement Task 5, AS-unit acoustic guidance and the complete review flow, on the completed transcription/prosody, persistence, and Q&A work. Stop before Task 6; do not implement evaluation or deployment here.
 
 ## Global Constraints
 
@@ -77,12 +77,12 @@
 - [x] Separate numbered schema migration execution (`DATABASE_MIGRATION_URL`) from runtime persistence/retrieval (`DATABASE_URL`); document least-privilege runtime grants and live verification in `docs/live-verification.md`.
 - [x] Integrate transcript Q&A into the existing browser page and verify the endpoint with mocked services.
 
-### Task 5: AS-unit acoustic guidance and complete review flow (later increment)
+### Task 5: AS-unit acoustic guidance and complete review flow (implemented)
 
-- [ ] Add mocked-agent tests for supplied AS-unit principles, exact text reconstruction, use of associated pause/pitch only, no invented cues, and distinct sentence vs AS-unit boundaries; LLM judges content shift from text but sentence segmentation does not force AS-unit boundaries.
-- [ ] Extend PR #3 structured prompt/input to include word-linked acoustic cues and optional manual cues; preserve existing validation/retry bounds and Unicode UI positions.
-- [ ] Add UI/API tests for transcript editing invalidating affected cues, human correction, saved/reloaded results, Q&A source references, and safe provider failures.
-- [ ] Wire the minimal upload → edit → Q&A/AS-unit review → save result flow through FastAPI while keeping business logic out of `main.py`.
+- [x] Add mocked-agent tests for supplied AS-unit principles, exact text reconstruction, use of associated pause/pitch only, no invented cues, and distinct sentence vs AS-unit boundaries; LLM judges content shift from text but sentence segmentation does not force AS-unit boundaries.
+- [x] Extend PR #3 structured prompt/input to include word-linked acoustic cues and optional manual cues; preserve existing validation/retry bounds and Unicode UI positions.
+- [x] Add UI/API tests for transcript editing invalidating affected cues, human correction, saved/reloaded results, Q&A source references, and safe provider failures.
+- [x] Wire the minimal upload → edit → Q&A/AS-unit review → save result flow through FastAPI while keeping business logic out of `main.py`.
 
 ### Task 6: Versioned Pydantic Evals and Logfire (later increment)
 
@@ -101,4 +101,4 @@
 
 ## Handoff
 
-The Whisper/librosa, linked persistence, and transcript Q&A increments are implemented and locally verified with synthetic inputs and mocked providers/database. Live Neon and external API verification, AS-unit acoustic prompting integration, Pydantic Evals/Logfire, and deployment remain later sequential tasks.
+The Whisper/librosa, linked persistence, transcript Q&A, and AS-unit review increments are implemented and locally verified with synthetic inputs and mocked providers/database. Live Q&A was verified using a synthetic transcript; the live AS-unit structured call, migration/outage checks, Pydantic Evals/Logfire, and deployment remain pending. Stop here before Task 6.
