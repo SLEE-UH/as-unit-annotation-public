@@ -5,9 +5,15 @@ This project is an Automatic AS-unit Annotation Application for linguists and sp
 ## Layout
 - `app/main.py`: FastAPI routes, page delivery, request/response handling. Keep business rules out of this file.
 - `app/page.html`: UI modeled on the upload, transcript/AS-unit review, and result download areas in the proposal.
-- `app/agent.py`: text request/response schemas, server-only model configuration, structured AI suggestions, bounded validation retries and safe failures.
-- `app/rules.py`: plain Python rules, exact segment reconstruction and Unicode UI boundary offsets, without FastAPI or LLM imports.
-- `tests/`: preserved skeleton tests, synthetic rule/API/agent tests, and `browser_text_review.py` for a mocked Chromium review check. `conftest.py` blocks real model requests.
+- `app/transcription.py`: lazy faster-whisper `base.en` CPU/int8 transcription, in-memory 120-second MP3 validation, and word timestamps; never retain uploaded audio.
+- `app/prosody.py`: 16 kHz mono librosa RMS silence and `pyin` F0 extraction, word-boundary association, and unknown-cue behavior after invalid transcript edits.
+- `app/retrieval.py`: external embedding API and Neon pgvector retrieval with source references.
+- `app/database.py` and `database/migrations/`: Neon PostgreSQL schema and linked transcript, word timing, prosodic cue, and reviewed annotation persistence; no audio records.
+- `app/agent.py`: Pydantic AI schemas, server-only model configuration, structured AS-unit suggestions and transcript-grounded Q&A, bounded validation retries and safe failures.
+- `app/rules.py`: plain Python rules, exact segment reconstruction, Unicode UI boundary offsets, and deterministic annotation rules, without FastAPI or LLM imports.
+- `tests/`: preserved skeleton tests and synthetic rule/API/agent/audio/prosody/database tests; `conftest.py` blocks real model requests.
+- `evals/`: versioned synthetic Pydantic Evals cases, separate three-shot examples, deterministic evaluators, LLM-judge rubric, and human comparisons. Logfire captures trace structure/case IDs/scores only.
+- Root/deployment: `Dockerfile`, GitHub Actions, and Cloud Run/Secret Manager configuration.
 - `.agents/skills/`: pinned upstream Superpowers skills; a workshop custom skill will be separate work.
 - Split modules by responsibility when necessary, and update this layout to describe the resulting structure.
 
@@ -38,7 +44,13 @@ uv run pytest
 ```
 
 ## Rules
-- Current approved scope: synthetic transcript and optional manual prosodic cues → configured AI AS-unit suggestions → browser-local human review. Preserve the existing audio upload placeholder. No transcription, audio analysis, RAG, database, model training, persistent storage, or account features.
+- Current approved scope: English MP3 transcription and editing; transcript-based Q&A using external embeddings and Neon pgvector; AS-unit suggestions with librosa-derived and optional manual cues, human correction, and saved linked records. Do not store uploaded audio. Do not add accounts or unrelated features.
+- Use faster-whisper `base.en`, CPU, `int8`, with a 120-second audio limit and word timestamps. Whisper is for transcription/timestamps only. Use librosa RMS analysis for pauses and `pyin` for F0; process sequentially for 4 GB RAM.
+- Librosa operational settings (not Foster et al. thresholds): 16 kHz mono; RMS 320-sample frames/160-sample hops, threshold 25 dB below maximum RMS, merge sounding interruptions under 100 ms and discard silent runs under 100 ms; `pyin` pitch 75-500 Hz at 10 ms over the 300 ms before word end. Require five valid voiced frames overall and two in each end 100 ms band. Falling/rising thresholds are -2/+2 semitones; all ambiguous or unavailable cues are unknown. Librosa and Praat need not produce identical measurements.
+- Librosa is ISC licensed; preserve its notice. Psycopg is a separate LGPL-3.0-only dependency; preserve its license notice as a third-party notice and do not apply it to the project. Keep the project's current licensing status unchanged. Use Python 3.13-compatible dependencies on Windows and Linux. Do not install praat-parselmouth, WavLM, PyTorch acoustic models, or Ollama.
+- Retain acoustic cues after transcript edits only where correspondence remains valid. Pause cues must still belong to the same adjacent word boundary. Preserve original transcript content during AS-unit segmentation.
+- Keep the sentence-segmentation principle separate from the Foster et al. AS-unit definition; sentence boundaries do not automatically imply AS-unit boundaries. A 500 ms pause alone is not an AS-unit boundary.
+- Evaluation is mandatory: at least 15 versioned synthetic Pydantic Evals cases; deterministic boundary checks; LLM judge; human comparison; zero-shot vs three-shot with identical model/acoustic/settings; three prompt examples separate from eval cases. Use Logfire with content and binary capture off and no raw HTTP body capture.
 - Original character offsets are Unicode UI positions only, not research word-level boundary measures. Review edits never recalculate original AI positions; label this clearly. Never invent missing prosodic evidence.
 - Real AI calls require explicit authorization for a live demonstration; automated tests always block real model requests and use mocks. Do not log or persist input text, cues, outputs, credentials, or raw provider errors.
 - Tests must not make real model requests or incur API charges. Later use Pydantic AI `TestModel` with `override_allow_model_requests(False)` where relevant.
