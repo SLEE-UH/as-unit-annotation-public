@@ -14,8 +14,10 @@ def check_text_review():
     text = '😀 A toy waved. <img src=x onerror=alert(1)> stayed still.'
     segments = ['😀 A toy waved. ', '<img src=x onerror=alert(1)> stayed still.']
     requests = []
+    audio_requests = []
     failures = []
     state = {'fail': False}
+    saved_record = {}
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path='/usr/bin/chromium',
                                              headless=True, args=['--no-sandbox'])
@@ -50,6 +52,25 @@ def check_text_review():
                         {'left_word_index': 1, 'right_word_index': 2,
                          'pause_duration_ms': 650, 'pitch_direction': 'rising'},
                     ]}))
+            elif path == '/suggest-as-units':
+                audio_requests.append(route.request.post_data_json)
+                route.fulfill(status=200, content_type='application/json', body=json.dumps({
+                    'transcript': 'Hello there again.',
+                    'segments': ['Hello there', ' again.'],
+                    'boundary_positions': [11],
+                    'prosody_status': 'acoustic_supplied'}))
+            elif path == '/transcripts':
+                saved_record.update(route.request.post_data_json)
+                route.fulfill(status=201, content_type='application/json',
+                              body=json.dumps({'id': 'synthetic-transcript-id'}))
+            elif path == '/transcripts/synthetic-transcript-id':
+                route.fulfill(status=200, content_type='application/json', body=json.dumps({
+                    'id': 'synthetic-transcript-id',
+                    'original_transcript': saved_record['original_transcript'],
+                    'edited_transcript': saved_record['edited_transcript'],
+                    'words': saved_record['words'],
+                    'boundary_cues': saved_record['boundary_cues'],
+                    'reviewed_segments': saved_record['reviewed_segments']}))
             else:
                 route.abort()
 
@@ -86,6 +107,19 @@ def check_text_review():
         expect(page.locator('#status')).to_have_text('Transcript and acoustic cues received.')
         expect(page.locator('#audio-transcript')).to_have_value('Hello there again.')
         expect(page.locator('#prosody')).to_contain_text('600 ms')
+        page.locator('#suggest-audio-as-units').click()
+        expect(page.locator('#as-units')).to_have_text('Hello there |  again.')
+        expect(page.locator('#audio-boundary-list')).to_contain_text('11')
+        assert audio_requests[0]['original_transcript'] == 'Hello there again.'
+        assert audio_requests[0]['boundary_cues'][0]['pause_duration_ms'] == 600
+        expect(page.locator('#reviewed-segments')).to_have_value('[\n  "Hello there",\n  " again."\n]')
+        page.locator('#reviewed-segments').fill('["Hello there again."]')
+        page.locator('#save-transcript').click()
+        expect(page.locator('#save-status')).to_have_text('Transcript and reviewed AS-unit annotation saved.')
+        assert saved_record['reviewed_segments'] == ['Hello there again.']
+        page.locator('#reopen-transcript').click()
+        expect(page.locator('#save-status')).to_have_text('Saved transcript and corrected annotation reopened.')
+        expect(page.locator('#reviewed-segments')).to_have_value('[\n  "Hello there again."\n]')
         page.locator('#audio-transcript').fill('Hello there right again.')
         expect(page.locator('#prosody')).to_contain_text('unknown (transcript edit changed this word boundary)')
         expect(page.locator('#prosody')).to_contain_text('600 ms')
