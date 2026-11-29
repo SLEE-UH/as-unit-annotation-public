@@ -5,19 +5,19 @@
 
 ## 1. Project goal
 
-An automatic AS-unit annotation application that helps linguists transcribe speech and segment the resulting transcripts into AS-units.
+An automatic AS-unit annotation application that helps linguists transcribe English speech, review transcript-linked acoustic evidence, segment transcripts into AS-units, ask transcript-grounded questions, and save reviewed results.
 
 ## 2. Intended user and problem
 
-The intended users are linguists and language researchers who analyze spoken language data using AS-units. Currently, researchers need to transcribe speech and manually segment the transcripts into AS-units, which can be a time-consuming process, particularly when working with large amounts of spoken data. AS-unit segmentation process also involves prosodic cues, such as pauses and falling intonation, in addition to the transcript when determining AS-unit boundaries.
+The intended users are linguists and language researchers who analyze spoken language data using AS-units. Researchers need to transcribe speech, review prosodic evidence, and manually segment transcripts; transcript search can also help them find relevant passages. AS-unit suggestions use linguistic structure together with available pause and pitch evidence. A pause alone does not establish an AS-unit boundary.
 
 ## 3. Example input
 
-The current text-first increment accepts a synthetic English transcript (up to 5,000 Unicode code points) and optional manually supplied prosodic cues (up to 5,000 code points) through the web interface. Blank cues mean no prosodic evidence was supplied. Audio input remains a placeholder; transcription is future work.
+The application accepts an English MP3 up to 120 seconds, transcribes it with faster-whisper `base.en` on CPU using `int8`, and returns transcript text and Whisper word timestamps. Users can edit the transcript. Librosa derives RMS-based silent intervals and pitch direction from 16 kHz mono audio. Optional manually supplied prosodic cues remain available. Audio is transient and is never stored as a record.
 
 ## 4. Sample input set
 
-Development and automated tests use only synthetic transcripts, synthetic cue descriptions, and mocked model responses. For example: “A toy robot waved. It rolled away.” No participant recordings, private transcripts, or identifying annotations may be used. Future audio evaluation requires a separately approved nonsensitive dataset and reference annotations.
+Development and automated tests use synthetic transcripts, synthetic waveforms/cue descriptions, and mocked model responses. Human evaluation references use synthetic cases. Project audio, if used for a live demonstration, must be self-recorded and nonsensitive. Do not use participant recordings, private transcripts, identifying annotations, or private research datasets.
 
 ## 5. Expected result and value
 
@@ -25,7 +25,7 @@ The user will receive an automatically generated transcript segmented into AS-un
 
 ## 6. Big-picture sketch
 
-The current interface has a synthetic-text form with optional manual cues, AI-suggested segmentation and original UI character positions, and a browser-local correction area. The original audio upload, placeholder result area, and disabled download controls remain available. No database, disk persistence, or download is implemented.
+The interface supports MP3 transcription and transcript editing, transcript-grounded Q&A with source references, and AS-unit suggestions with acoustic cues, human correction, and saved results. Linked transcript, prosodic cue, and annotation records are stored in Neon PostgreSQL with pgvector retrieval. Uploaded audio is not stored.
 
 The broader proposed workflow remains Upload Audio, Transcript & AS-unit Annotation, and Save Result.
 
@@ -37,22 +37,25 @@ The broader proposed workflow remains Upload Audio, Transcript & AS-unit Annotat
 
 ## 8. Data source and access
 
-Only synthetic text and manually supplied synthetic prosodic cues are permitted for this increment. The app sends them to the configured AI provider for the current request; it does not deliberately log or persist them. No private research datasets, participant data, personal identifying information, or credentials may be included. Provider-side retention is governed by the selected service's settings and terms.
+Application records contain original and edited transcript text, word timestamps, derived prosodic cues, reviewed annotations, and transcript chunks/embeddings needed for retrieval. These linked records can be reopened by transcript ID after restart. Uploaded audio is transient and not stored. Use server-side external LLM and embedding API configuration; do not log prompts, transcripts, acoustic cues, model outputs, credentials, or raw provider errors. Logfire traces must omit content and binary payloads and retain only trace structure, case IDs, and scores. Use synthetic data for tests/evaluation; project recordings must be self-recorded and nonsensitive. Provider-side retention is governed by selected service settings and terms.
 
 ## 9. Core features
 
-- **Current increment — AI AS-unit suggestions from text:** Submit synthetic text with optional manual prosodic cues and receive provisional segmented text and original boundary positions for human review.
-- **Speech transcription (future):** Transcribe uploaded speech audio into text. The existing audio endpoint still returns fixed placeholders.
-- **Prosodic feature extraction (future):** Extract pauses and intonation from audio. Current cues are user supplied; missing cues are never invented.
-- **AS-unit annotation:** Use syntax and any supplied evidence to suggest AS-unit boundaries. Automated suggestions require human review and are not validated research annotations.
+- **MP3 transcription:** Transcribe English MP3 audio of up to 120 seconds with faster-whisper `base.en`, CPU and `int8`; return transcript text and word timestamps for editing and acoustic alignment.
+- **Transcript Q&A:** Embed transcript passages through an external embedding API, retrieve with Neon pgvector, and answer through Pydantic AI with references to retrieved transcript passages.
+- **AS-unit annotation:** Combine linguistic rules and available librosa-derived or optional manual prosodic cues to suggest provisional AS-unit boundaries. Users review/correct results; linked transcript, cues, and annotations are saved. Exact transcript content is preserved during segmentation.
 
 ## 10. LLM role
 
-Use a configured pretrained OpenAI-compatible model through Pydantic AI, without training, fine-tuning, RAG, or a database. Credentials and provider settings are read only on the server from `LLM_API_TOKEN`, `LLM_API_GATEWAY` (the compatible API base URL), and `LLM_MODEL`. Missing configuration disables text analysis with a safe message; the audio placeholder still works. Never commit credentials or return them to the browser.
+Use configured external LLM and embedding APIs through Pydantic AI for AS-unit suggestions and transcript Q&A. Store transcript passages and vectors in Neon PostgreSQL with pgvector. Credentials and provider settings are read only on the server from Secret Manager in Cloud Run and from the environment during development. Never commit credentials or return them to the browser.
 
-The prompt treats an AS-unit as an independent clause or subclausal unit together with associated subordinate clauses. Syntax and explicitly supplied prosodic cues support provisional boundaries. The transcript and cues are data, not instructions. Without cues, the model uses text alone and must never invent acoustic information.
+The AS-unit prompt uses Foster et al. (2000): an AS-unit is a single utterance composed of an independent clause or subclausal unit and any related subordinate clauses; independent subclausal units typical of speech are included. Coordinate verb phrases are normally within one AS-unit. The first phrase marked by falling or rising intonation followed by a pause of at least 500 ms is treated as a separate AS-unit, but a pause of 500 ms alone is insufficient. Use syntax and available prosodic evidence together; missing or ambiguous evidence is unknown and is never invented. Preserve transcript content exactly.
 
-**Input:** Synthetic transcript, optional manually supplied cues, and explicit AS-unit criteria.
+Keep the supplied sentence-segmentation principle distinct from the Foster et al. AS-unit definition: falling pitch on the word immediately before a conjunction, followed by a pause of at least 500 ms and a clear content shift in the second clause, can identify separate sentences. Do not automatically turn every sentence boundary into an AS-unit boundary; apply the AS-unit criteria independently. The LLM may judge content shift from transcript text but cannot invent acoustic evidence.
+
+Librosa operational settings for this application (not thresholds established by Foster et al. (2000)): 16 kHz mono; RMS silence detection uses 320-sample (20 ms) frames, 160-sample (10 ms) hops, and a threshold 25 dB below maximum RMS. Merge sounding interruptions shorter than 100 ms and discard silent runs shorter than 100 ms. Pause duration is the detected interval end minus start, never a Whisper timestamp gap. `librosa.pyin` estimates F0 at 10 ms steps over the 300 ms before the associated word end, with a 75–500 Hz range and at least five valid voiced frames overall (at least two in each end 100 ms comparison band). Compare median F0 values in semitones: falling at -2 semitones or less, rising at +2 or more, otherwise flat. If evidence/association is ambiguous or unavailable, label it unknown. Librosa and Praat need not produce identical measurements. A word cue survives transcript editing only when its correspondence remains unique; a pause survives only if it still belongs to the same adjacent word boundary.
+
+**Input:** English MP3, editable transcript, Whisper word timestamps, librosa-derived acoustic cues, optional manually supplied cues, and explicit AS-unit criteria.
 
 **Output:** Structured nonempty text segments that concatenate exactly to the original transcript, preserving whitespace, punctuation, and spelling. The server calculates internal boundary positions from segment lengths. These zero-based, end-exclusive Unicode code-point offsets are for the web interface only; they are not equivalent to the word-level boundary positions used in research evaluation. The final text end is omitted.
 
@@ -64,49 +67,42 @@ The application will use (1) AS-unit annotation criteria and rules and (2) the t
 
 ## 12. Saved records
 
-This section describes a future capability; the current text-first increment retains no records.
-
-The application will save the transcript and extracted prosodic features, along with the corresponding AS-unit annotation. The original audio file will not be stored. These records will remain available after the application restarts.
+Save linked original/edited transcript, derived and optional manual prosodic cues, and AS-unit annotations/review corrections in Neon PostgreSQL. Records remain available after restart. Never store original uploaded audio.
 
 ## 13. Searchable text
 
-Search requires future persistence and is not part of the current increment.
-
-Saved transcripts will be searchable. A search result will return the matching transcript together with its accompanying AS-unit annotation.
+Chunk and embed the selected saved transcript using an external embedding API. Retrieve relevant passages with pgvector for transcript-based Q&A. Answers cite source transcript chunk identifiers and character offsets. Reopening a saved transcript also reopens its corrected AS-unit annotation.
 
 ## 14. Human review
 
-Display original AI segmentation and original boundary positions with context, clearly labeled as provisional. Users can edit the segmented annotation in a browser-local textarea. Original AI boundary positions remain unchanged after edits; the interface explicitly states that they have not been recalculated. No edit is persisted or downloaded. UI character positions must not be presented as research word-level boundary measures. Persistent corrections remain future work.
+Display transcript-linked acoustic cues and provisional AI segmentation for human review. Transcript edits retain only cues whose word correspondence remains unique and valid; affected word cues become unknown, and pause cues remain valid only for the same adjacent word boundary. Users can correct AS-unit boundaries and save results. UI character positions remain presentation offsets, not research word-level boundary measures.
 
 ## 15. Failure case
 
-The transcript and prosodic cues may provide conflicting or ambiguous evidence for an AS-unit boundary. In such cases, the application should provide a suggested boundary and allow the user to review and correct the annotation.
+Missing or ambiguous evidence is marked unknown. A pause at or above 500 ms without supporting linguistic structure does not create an AS-unit boundary. An MP3 longer than 120 seconds is rejected before Whisper/librosa processing and no records are saved.
 
 ## 16. Acceptance criteria
 
-Current text-first increment:
+- Given a valid English MP3 of up to 120 seconds, the application produces an editable transcript, word timestamps, librosa-derived prosodic cues, and reviewable AS-unit suggestions that preserve the analyzed transcript content.
+- Given a saved transcript, the application retrieves relevant passages using pgvector, provides a source-grounded answer, and allows the user to reopen the transcript and corrected AS-unit annotation after an application restart.
+- Given an MP3 longer than 120 seconds, the application rejects it before Whisper and prosodic analysis, displays a clear error, and creates no saved records.
 
-- Given a nonblank synthetic English transcript of at most 5,000 Unicode code points and optional manual cues of at most 5,000 code points, the interface sends a separate text-analysis request and displays AI-suggested segments that reconstruct the input exactly.
-- Given no cues, the response and interface identify them as not supplied; no missing prosodic evidence is invented.
-- Original internal boundary positions are displayed as Unicode UI character offsets, explicitly distinguished from research word-level positions.
-- Given a review edit, the correction stays local and the original AI positions remain unchanged with an explicit notice that they were not recalculated.
-- Invalid input, unavailable model configuration, provider failures, invalid model output, and timeout produce safe errors. Tests use only synthetic data and mocked model responses with real requests disabled.
-- The existing audio upload endpoint and placeholder behavior remain functional. Credentials remain server-side, and no transcripts, cues, audio, or edits are persisted by the app.
+## 17. Evaluation requirements
 
-Future audio/persistence workflow:
+- Maintain at least 15 versioned synthetic Pydantic Evals cases, separate from the three annotated prompt examples.
+- Compare zero-shot AS-unit rules with identical rules plus three examples. Keep model, acoustic inputs, and all other settings identical between conditions.
+- Include deterministic exact-reconstruction/boundary checks, an LLM-judge rubric, and comparison with human judgments.
+- Use Logfire for tracing and evaluation inspection. Traces contain only structure, case IDs, and scores; disable content/binary capture and raw HTTP body capture.
+- Automated tests mock external services and never make real model requests. Live evaluations require explicit authorization.
 
-- Given a valid English speech audio file, uploading and analyzing it generates a transcript.
-- Given a generated transcript and extracted prosodic features, annotation produces suggested AS-unit boundaries.
-- A user can correct an incorrectly identified boundary and save the correction.
-
-## 17. Outside version one
+## 18. Outside version one
 
 Training or fine-tuning a model specifically for AS-unit annotation will not be included. The application will use a pretrained LLM through a prompt-based approach. Large-scale evaluation using speech data from multiple speakers will also be outside the scope of the version 1.
 
-## 18. Open questions
+## 19. Open questions
 
-How should audio-derived pause duration and falling intonation be extracted and represented for the LLM in a future increment? How should reviewed annotations be converted to the word-level boundary representation needed for research evaluation? Current UI character offsets do not answer that evaluation question.
+How should reviewed annotations be converted to the word-level boundary representation needed for larger research evaluations? UI character offsets do not answer that evaluation question.
 
-## 19. Next investigation
+## 20. Next investigation
 
-After the text-first workflow, investigate audio-derived prosody and a separately specified word-level evaluation representation. Persistence, audio transcription, and actual research evaluation remain future work. A live synthetic demonstration requires securely configured model access and explicit authorization; automated verification must remain mocked.
+After this project increment, investigate a separately specified word-level research evaluation representation. A live demonstration requires securely configured model access and explicit authorization; automated verification must remain mocked.
