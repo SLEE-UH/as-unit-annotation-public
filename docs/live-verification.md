@@ -39,6 +39,16 @@ Do not put credentials in this repository, `.env`, command output, test fixtures
 
 ## Verification status
 
+### Acceptance-criteria regression evidence
+
+The authoritative acceptance criteria and their automated test links are recorded in `docs/proposal.md` §16. In addition:
+
+- Unchanged transcript with repeated words retains cues at their original indices: `tests/test_prosody.py::test_unchanged_repeated_word_sequence_preserves_cues_by_original_indices` (automated synthetic unit test).
+- Human correction is persisted and returned on reopen: `tests/test_as_unit_review_api.py::test_human_corrected_segments_save_and_reopen` and `tests/test_database.py::test_save_and_reload_api_uses_persistent_repository_contract` (automated API/database tests using mocks).
+- An invalid correction is rejected before another save request and the earlier saved record remains unchanged: the assertions are present in `tests/browser_text_review.py` (Playwright check against synthetic mocked HTTP responses; not run here because Playwright is unavailable in `.venv`); API validation is covered by `tests/test_database.py::test_save_api_rejects_segments_that_do_not_reconstruct_transcript`.
+
+These automated results are distinct from live browser verification against the local application and Neon. The transcript, Q&A, abstention, upload, suggestions, persistence, and refresh checks listed below were manually reported as completed; no live browser correction-save/reopen or invalid-correction preservation result is recorded until that specific flow is run. Executing `.venv\\Scripts\\python.exe tests\\browser_text_review.py` failed before starting because Playwright is not installed in `.venv`. Dependencies were not installed.
+
 ### Completed live verification
 
 - Selected LLM: `gpt-6-luna`. Selected embedding model: `text-embedding-3-small`. The embedding model returned vectors accepted by the existing 1,536-dimensional schema during live indexing.
@@ -46,7 +56,7 @@ Do not put credentials in this repository, `.env`, command output, test fixtures
 - The live insufficient-evidence check against the existing synthetic transcript already passed during PR #7 verification: the application returned its abstention with no citations. This result was preserved; no additional live request was made for Task 5.
 - The HTTP 400 root cause was that `gpt-6-luna` does not support function tools with `reasoning_effort` through `/v1/chat/completions`. The compatibility fix constructs Pydantic AI's OpenAI Responses model and sets `openai_reasoning_effort="none"`, retaining structured function-tool output and validation.
 - Q&A and AS-unit annotation both call the shared `configured_model()` factory. Focused mocked regression coverage exercises AS-unit structured output, exact reconstruction, and the bounded validation retry. This confirms the AS-unit agent uses the same Responses configuration in code; no live AS-unit request has been made.
-- Local verification: all 107 pytest tests passed; Ruff and mypy passed. Automated model/database tests use synthetic data and mocks and make no live provider requests.
+- Local verification on 2026-11-29: `.venv\\Scripts\\ruff.exe check` passed, `.venv\\Scripts\\mypy.exe` passed, and `.venv\\Scripts\\pytest.exe` passed all 108 tests. Pytest reported one cache-write permission warning. Automated model/database tests use synthetic data and mocks and make no live provider requests.
 
 ### Pending live verification
 

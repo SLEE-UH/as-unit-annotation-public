@@ -130,7 +130,7 @@ def test_editing_nonadjacent_words_invalidates_pause_and_pitch_cues() -> None:
     ]
 
 
-def test_repeated_word_alignment_is_unknown() -> None:
+def test_unchanged_repeated_word_sequence_preserves_cues_by_original_indices() -> None:
     words = [
         WordTiming(index=0, text=" no", start=0.0, end=0.1),
         WordTiming(index=1, text=" no", start=0.2, end=0.3),
@@ -142,6 +142,22 @@ def test_repeated_word_alignment_is_unknown() -> None:
     ]
 
     aligned = preserve_cues_after_edit(words, original, "no no today")
+
+    assert aligned == original
+
+
+def test_edited_repeated_word_sequence_keeps_only_unambiguous_adjacent_cues() -> None:
+    words = [
+        WordTiming(index=0, text=" no", start=0.0, end=0.1),
+        WordTiming(index=1, text=" no", start=0.2, end=0.3),
+        WordTiming(index=2, text=" today", start=0.4, end=0.5),
+    ]
+    original = [
+        BoundaryCue(left_word_index=0, right_word_index=1, pause_duration_ms=600, pitch_direction="falling"),
+        BoundaryCue(left_word_index=1, right_word_index=2, pause_duration_ms=300, pitch_direction="flat"),
+    ]
+
+    aligned = preserve_cues_after_edit(words, original, "no no really today")
 
     assert aligned == [
         BoundaryCue(left_word_index=0, right_word_index=1, pause_duration_ms=None, pitch_direction="unknown"),

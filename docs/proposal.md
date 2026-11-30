@@ -25,9 +25,7 @@ The user will receive an automatically generated transcript segmented into AS-un
 
 ## 6. Big-picture sketch
 
-The interface supports MP3 transcription and transcript editing, transcript-grounded Q&A with source references, and AS-unit suggestions with acoustic cues, human correction, and saved results. Linked transcript, prosodic cue, and annotation records are stored in Neon PostgreSQL with pgvector retrieval. Uploaded audio is not stored.
-
-The broader proposed workflow remains Upload Audio, Transcript & AS-unit Annotation, and Save Result.
+The public demonstration page follows five steps: upload an MP3; edit the Whisper transcript and request AS-unit suggestions; review the numbered suggestions; correct boundaries and save or reopen a result; and ask transcript-grounded questions with source references. Word timestamps, librosa evidence, Unicode boundary positions, and optional manual prosodic notes are available in collapsed details. The correction editor uses `|` as a boundary marker and escapes literal pipes, while retaining exact transcript reconstruction. Linked transcript, prosodic cue, and annotation records are stored in Neon PostgreSQL with pgvector retrieval. Uploaded audio is not stored.
 
 ![Original big-picture sketch](assets/big_picture.png)
 
@@ -75,7 +73,7 @@ Chunk and embed the selected saved transcript using an external embedding API. R
 
 ## 14. Human review
 
-Display transcript-linked acoustic cues and provisional AI segmentation for human review. Transcript edits retain only cues whose word correspondence remains unique and valid; affected word cues become unknown, and pause cues remain valid only for the same adjacent word boundary. Users can correct AS-unit boundaries and save results. UI character positions remain presentation offsets, not research word-level boundary measures.
+Display transcript-linked acoustic cues and numbered provisional AI AS-unit suggestions for human review. Transcript edits retain only cues whose word correspondence remains valid; affected cues become unknown, and pause cues remain valid only for the same adjacent word boundary. Users correct AS-unit boundaries in a plain-text field using `|` markers; a backslash escapes a literal pipe. Before saving, the interface converts the markers to structured segments and requires exact reconstruction of the transcript, including whitespace and punctuation. Invalid corrections are not submitted for persistence. Word timestamps, acoustic evidence, original AI Unicode boundary positions, and optional manual prosodic notes remain available in collapsed details. UI character positions remain presentation offsets, not research word-level boundary measures.
 
 ## 15. Failure case
 
@@ -83,9 +81,9 @@ Missing or ambiguous evidence is marked unknown. A pause at or above 500 ms with
 
 ## 16. Acceptance criteria
 
-- Given a valid English MP3 of up to 120 seconds, the application produces an editable transcript, word timestamps, librosa-derived prosodic cues, and reviewable AS-unit suggestions that preserve the analyzed transcript content.
-- Given a saved transcript, the application retrieves relevant passages using pgvector, provides a source-grounded answer, and allows the user to reopen the transcript and corrected AS-unit annotation after an application restart.
-- Given an MP3 longer than 120 seconds, the application rejects it before Whisper and prosodic analysis, displays a clear error, and creates no saved records.
+1. Given a valid English MP3 of up to 120 seconds, the application produces an editable transcript, word timestamps, librosa-derived prosodic cues, and reviewable AS-unit suggestions that preserve the analyzed transcript content. Automated coverage: `tests/test_transcription_api.py::test_transcribe_returns_editable_text_words_and_acoustic_cues`, `tests/test_prosody.py::test_extracted_pause_is_linked_to_its_adjacent_word_pair`, and `tests/test_as_unit_review_api.py::test_audio_annotation_api_passes_acoustic_evidence_and_returns_unicode_offsets`.
+2. Given a saved transcript, the application retrieves relevant passages using pgvector, provides a source-grounded answer, and allows the user to reopen the transcript and corrected AS-unit annotation after an application restart. Automated coverage: `tests/test_retrieval.py::test_search_is_scoped_to_selected_transcript_and_builds_verifiable_source`, `tests/test_as_unit_review_api.py::test_human_corrected_segments_save_and_reopen`, and `tests/test_database.py::test_save_and_reload_api_uses_persistent_repository_contract`.
+3. Given an MP3 longer than 120 seconds, the application rejects it before Whisper and prosodic analysis, displays a clear error, and creates no saved records. Automated coverage: `tests/test_transcription_api.py::test_transcribe_rejects_oversized_audio_before_prosody`.
 
 ## 17. Evaluation requirements
 
