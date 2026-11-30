@@ -66,6 +66,8 @@ uv run pytest
 - Run `uv run ruff check`, `uv run mypy`, and `uv run pytest` after changes and report actual outcomes. Do not report success if any check failed.
 - Do not weaken checks merely to pass: no increasing complexity limits, no blanket ignores, and no skipped tests without a justified reason.
 - Use the proposal's actual rules and acceptance criteria; do not invent stricter requirements.
+- Keep automated test mappings for all three acceptance criteria in `docs/proposal.md`; record manual browser evidence separately in `docs/live-verification.md`.
+- Prosody regression coverage includes unchanged repeated-word cue preservation (`tests/test_prosody.py::test_unchanged_repeated_word_sequence_preserves_cues_by_original_indices`). Correction coverage includes save/reopen (`tests/test_as_unit_review_api.py::test_human_corrected_segments_save_and_reopen`) and client-side invalid-edit rejection without a second persistence request (`tests/browser_text_review.py`).
 ## Changes
 
 - Never commit to main. Make each change on its own branch and open a pull request with gh pr create. The description has a ## Summary (what changed and why, citing docs/proposal.md) and a ## Test plan checklist (checked items were run; unchecked items are left for the reviewer).

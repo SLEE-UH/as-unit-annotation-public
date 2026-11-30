@@ -109,8 +109,30 @@ def test_audio_review_page_exposes_suggest_correct_save_and_reopen_controls():
     response = TestClient(main.app).get("/")
 
     assert response.status_code == 200
-    assert 'id="suggest-audio-as-units"' in response.text
+    page = response.text
+    assert 'id="upload-section"' in page
+    assert 'id="transcript-section"' in page
+    assert 'id="suggestions-section"' in page
+    assert 'id="review-section"' in page
+    assert 'id="qa-section"' in page
+    assert page.count("<section") == 5
+    assert page.index('id="upload-section"') < page.index('id="transcript-section"')
+    assert page.index('id="transcript-section"') < page.index('id="suggestions-section"')
+    assert page.index('id="suggestions-section"') < page.index('id="review-section"')
+    assert page.index('id="review-section"') < page.index('id="qa-section"')
+    assert 'id="suggest-audio-as-units"' in page
     assert "fetch('/suggest-as-units'" in response.text
-    assert 'id="reviewed-segments"' in response.text
+    assert 'id="reviewed-text"' in page
+    assert 'id="reviewed-segments"' not in page
     assert 'id="save-transcript"' in response.text
     assert 'id="reopen-transcript"' in response.text
+    assert 'id="text-form"' not in page
+    assert '<details' in page
+    assert "Whisper word timestamps" in page
+    assert "Librosa acoustic evidence" in page
+    assert "Optional manual prosodic notes" in page
+    assert "Unicode boundary positions" in page
+    assert "AI-suggested AS-units" in page
+    assert "escapeBoundaryText" in page
+    assert "parseBoundaryText" in page
+    assert "reconstruct the transcript exactly" in page
