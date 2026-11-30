@@ -128,6 +128,7 @@ def test_audio_upload_page_has_editable_transcript_control(client: TestClient) -
 
     assert response.status_code == 200
     assert '<textarea id="audio-transcript"' in response.text
-    assert 'id="reviewed-segments"' in response.text
+    assert 'id="reviewed-text"' in response.text
+    assert 'id="reviewed-segments"' not in response.text
     assert 'id="save-transcript"' in response.text
     assert 'id="reopen-transcript"' in response.text

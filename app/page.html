@@ -24,76 +24,66 @@
 <body>
   <main>
     <h1>Automatic AS-unit Parser</h1>
-    <p class="note">Transcribe English MP3 audio, review transcript-linked acoustic cues, and request provisional AS-unit suggestions.</p>
+    <p class="note">Transcribe a short English MP3, review AS-unit suggestions, save a correction, and ask questions about the saved transcript.</p>
     <p class="hint">Public demonstration: use synthetic or non-sensitive data only. Transcript IDs select records; they are not user authentication. Do not submit private research or identifying information.</p>
 
-    <section aria-labelledby="text-title">
-      <h2 id="text-title">AI AS-unit Suggestions from Text</h2>
-      <p class="hint">Synthetic data only. Do not submit personal information, participant data, or private research material. Text and optional cues are sent to the configured AI provider for this request; this app does not save them.</p>
-      <form id="text-form">
-        <label for="text-transcript">Synthetic English transcript (up to 5,000 characters)</label>
-        <textarea id="text-transcript" name="transcript" required maxlength="10000"></textarea>
-        <label for="text-cues">Optional manually supplied prosodic cues (up to 5,000 characters)</label>
-        <textarea id="text-cues" name="prosodic_cues" maxlength="10000" placeholder="Leave blank if no cues are available."></textarea>
-        <button class="action" type="submit">Suggest AS-units</button>
-      </form>
-      <p id="text-status" class="hint" role="status">Enter synthetic text to request suggestions.</p>
-      <p id="text-prosody" class="hint"></p>
-      <label for="text-segments">Original AI segmentation — provisional suggestions</label>
-      <div id="text-segments" class="output"></div>
-      <p id="position-note" class="hint">UI character positions only; not research word-level boundary positions.</p>
-      <p class="hint">Positions count Unicode code points from zero, immediately after each original AI segment. The final text end is omitted.</p>
-      <ol id="boundary-list" aria-label="Original AI boundary positions"></ol>
-      <label for="text-review">Human review / correction (local only)</label>
-      <textarea id="text-review" disabled></textarea>
-      <p id="review-status" class="hint" role="status"></p>
-      <p id="edit-note" class="hint">Original AI boundary positions remain unchanged after edits; they are not recalculated.</p>
-      <p class="hint">No edits are saved or downloaded. The AI suggestions are not validated research annotations.</p>
-    </section>
-
-    <section aria-labelledby="upload-title">
-      <h2 id="upload-title">1. Upload Audio</h2>
+    <section id="upload-section" aria-labelledby="upload-title">
+      <h2 id="upload-title">1. Upload MP3</h2>
       <form id="analysis-form">
         <label for="audio">Choose an English MP3 (up to 120 seconds)</label>
         <input type="file" id="audio" name="audio" accept=".mp3,audio/mpeg" required>
-        <button class="action" type="submit">Transcribe and extract cues</button>
+        <button class="action" type="submit">Transcribe MP3</button>
       </form>
       <p id="status" class="hint" role="status">Audio is analyzed in memory and is not saved.</p>
     </section>
 
-    <section aria-labelledby="annotation-title">
-      <h2 id="annotation-title">2. Transcript &amp; AS-unit Annotation</h2>
+    <section id="transcript-section" aria-labelledby="annotation-title">
+      <h2 id="annotation-title">2. Editable Whisper transcript</h2>
       <label for="audio-transcript">Editable Whisper transcript</label>
       <textarea id="audio-transcript" rows="8" placeholder="Transcription will appear here."></textarea>
-      <p class="hint">Word timestamps and acoustic cues refer to this original transcript. Changed or ambiguous word boundaries are shown as unknown after edits.</p>
-      <label>Whisper word timestamps</label>
-      <div id="audio-words" class="output">Word timings will appear here.</div>
-      <label>Librosa prosodic cues</label>
-      <div id="prosody" class="output">Pause and pitch cues will appear here.</div>
-      <label for="manual-audio-cues">Optional manual prosodic notes</label>
-      <textarea id="manual-audio-cues" maxlength="5000" placeholder="Leave blank if no additional cues are available."></textarea>
-      <button id="suggest-audio-as-units" class="action" type="button" disabled>Suggest AS-units from transcript and cues</button>
+      <button id="suggest-audio-as-units" class="action" type="button" disabled>Suggest AS-units</button>
       <p id="audio-as-unit-status" class="hint" role="status">Transcribe audio before requesting suggestions.</p>
-      <label>Suggested AS-unit segments</label>
-      <div id="as-units" class="output">Suggestions will appear here.</div>
-      <p id="audio-boundary-note" class="hint">Original AI Unicode character positions only; not research word-level positions. Positions are not recalculated after edits.</p>
-      <ol id="audio-boundary-list" aria-label="Original AI boundary positions"></ol>
-      <label for="reviewed-segments">Reviewed AS-unit segments (JSON string array)</label>
-      <textarea id="reviewed-segments" rows="6" disabled placeholder='["one exact transcript segment", " another segment"]'></textarea>
-      <p class="hint">Keep all transcript characters, whitespace, and punctuation across the segments. Audio is not saved.</p>
+      <details>
+        <summary>Whisper word timestamps</summary>
+        <div id="audio-words" class="output">Word timings will appear here.</div>
+      </details>
+      <details>
+        <summary>Librosa acoustic evidence</summary>
+        <div id="prosody" class="output">Pause and pitch cues will appear here.</div>
+      </details>
+      <details>
+        <summary>Optional manual prosodic notes</summary>
+        <label for="manual-audio-cues">Notes sent with the AS-unit request</label>
+        <textarea id="manual-audio-cues" maxlength="5000" placeholder="Leave blank if no cues are available."></textarea>
+      </details>
     </section>
 
-    <section aria-labelledby="save-title">
-      <h2 id="save-title">3. Save Result</h2>
-      <button id="save-transcript" class="action" type="button" disabled>Save reviewed transcript</button>
+    <section id="suggestions-section" aria-labelledby="suggestions-title">
+      <h2 id="suggestions-title">3. AI-suggested AS-units</h2>
+      <ol id="as-units" class="output" aria-label="AI-suggested AS-units">
+        <li>Suggestions will appear here.</li>
+      </ol>
+      <details>
+        <summary>Unicode boundary positions</summary>
+        <p class="hint">Original AI positions count Unicode code points. They are interface positions, not research word-level boundary measures, and do not change after editing.</p>
+        <ol id="audio-boundary-list" aria-label="Original AI boundary positions"></ol>
+      </details>
+    </section>
+
+    <section id="review-section" aria-labelledby="save-title">
+      <h2 id="save-title">4. Human review and correction</h2>
+      <label for="reviewed-text">AS-unit text (put | between AS-units)</label>
+      <textarea id="reviewed-text" rows="6" disabled placeholder="AI suggestions will appear here."></textarea>
+      <p class="hint">Keep all transcript characters, whitespace, and punctuation. An unescaped | marks a boundary; write \| for a literal pipe. Corrections must reconstruct the transcript exactly. Uploaded audio is not saved.</p>
+      <button id="save-transcript" class="action" type="button" disabled>Save Result</button>
       <label for="saved-transcript-id">Saved transcript ID</label>
       <input id="saved-transcript-id" type="text" autocomplete="off">
-      <button id="reopen-transcript" class="action" type="button">Reopen saved transcript</button>
+      <button id="reopen-transcript" class="action" type="button">Reopen Saved Result</button>
       <p id="save-status" class="hint" role="status">Saved records include transcript text, word timings, prosodic cues, and reviewed segments.</p>
     </section>
 
-    <section aria-labelledby="qa-title">
-      <h2 id="qa-title">4. Transcript Q&amp;A</h2>
+    <section id="qa-section" aria-labelledby="qa-title">
+      <h2 id="qa-title">5. Transcript Q&amp;A</h2>
       <p class="hint">Questions use only the saved transcript identified above. Answers show the source excerpt and character offsets used as evidence.</p>
       <form id="qa-form">
         <label for="qa-question">Question about the selected saved transcript</label>
@@ -112,7 +102,7 @@
     const audioTranscript = document.getElementById('audio-transcript');
     const wordOutput = document.getElementById('audio-words');
     const prosodyOutput = document.getElementById('prosody');
-    const reviewedSegments = document.getElementById('reviewed-segments');
+    const reviewedText = document.getElementById('reviewed-text');
     const suggestAudioButton = document.getElementById('suggest-audio-as-units');
     const audioAsUnitStatus = document.getElementById('audio-as-unit-status');
     const audioSegmentsOutput = document.getElementById('as-units');
@@ -147,9 +137,42 @@
       return [...value.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)].map((match) => match[0].toLocaleLowerCase());
     }
 
+    function escapeBoundaryText(segment) {
+      return segment.replaceAll('\\', '\\\\').replaceAll('|', '\\|');
+    }
+
+    function formatBoundaryText(segments) {
+      return segments.map(escapeBoundaryText).join('|');
+    }
+
+    function parseBoundaryText(value) {
+      const segments = [];
+      let segment = '';
+      for (let index = 0; index < value.length; index += 1) {
+        const character = value[index];
+        const next = value[index + 1];
+        if (character === '\\' && (next === '\\' || next === '|')) {
+          segment += next;
+          index += 1;
+        } else if (character === '|') {
+          segments.push(segment);
+          segment = '';
+        } else {
+          segment += character;
+        }
+      }
+      segments.push(segment);
+      if (segments.some((part) => part.length === 0)) {
+        throw new Error('Each AS-unit must contain transcript text.');
+      }
+      return segments;
+    }
+
     function cueStillMatchesAdjacentWords(cue) {
       const original = sourceWords.map((word) => transcriptTokens(word.text)[0] || '');
       const edited = transcriptTokens(audioTranscript.value);
+      if (original.every(Boolean) && original.length === edited.length
+          && original.every((token, index) => token === edited[index])) return true;
       const count = (values, token) => values.filter((value) => value === token).length;
       const mapUniqueWord = (sourceIndex) => {
         const token = original[sourceIndex];
@@ -181,8 +204,17 @@
     }
 
     function clearAudioSuggestion() {
-      audioSegmentsOutput.textContent = '';
+      audioSegmentsOutput.replaceChildren();
       audioBoundaryList.replaceChildren();
+    }
+
+    function showSuggestedSegments(segments) {
+      audioSegmentsOutput.replaceChildren();
+      segments.forEach((segment) => {
+        const item = document.createElement('li');
+        item.textContent = segment;
+        audioSegmentsOutput.appendChild(item);
+      });
     }
 
     suggestAudioButton.addEventListener('click', async () => {
@@ -203,9 +235,9 @@
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || 'AS-unit suggestions are unavailable.');
-        audioSegmentsOutput.textContent = result.segments.join(' | ');
-        reviewedSegments.value = JSON.stringify(result.segments, null, 2);
-        reviewedSegments.disabled = false;
+        showSuggestedSegments(result.segments);
+        reviewedText.value = formatBoundaryText(result.segments);
+        reviewedText.disabled = false;
         saveButton.disabled = false;
         result.boundary_positions.forEach((position) => {
           const item = document.createElement('li');
@@ -255,8 +287,8 @@
         manualAudioCues.value = '';
         clearAudioSuggestion();
         audioAsUnitStatus.textContent = 'Transcript ready. Request suggestions when ready.';
-        reviewedSegments.value = JSON.stringify([result.transcript], null, 2);
-        reviewedSegments.disabled = false;
+        reviewedText.value = formatBoundaryText([result.transcript]);
+        reviewedText.disabled = false;
         saveButton.disabled = false;
         wordOutput.textContent = sourceWords.map((word) =>
           `${word.text.trim()} (${word.start.toFixed(2)}–${word.end.toFixed(2)} s)`
@@ -273,12 +305,12 @@
     saveButton.addEventListener('click', async () => {
       let segments;
       try {
-        segments = JSON.parse(reviewedSegments.value);
-        if (!Array.isArray(segments) || segments.some((part) => typeof part !== 'string')) {
-          throw new Error('Enter a JSON array of transcript segment strings.');
+        segments = parseBoundaryText(reviewedText.value);
+        if (segments.join('') !== audioTranscript.value) {
+          throw new Error('Corrections must reconstruct the transcript exactly, including whitespace and punctuation.');
         }
       } catch (error) {
-        saveStatus.textContent = error.message || 'Enter valid JSON segments.';
+        saveStatus.textContent = error.message || 'Correct the AS-unit boundaries before saving.';
         return;
       }
       saveButton.disabled = true;
@@ -330,8 +362,8 @@
         manualAudioCues.value = '';
         clearAudioSuggestion();
         audioAsUnitStatus.textContent = 'Saved review reopened. Original AI positions are not stored.';
-        reviewedSegments.value = JSON.stringify(result.reviewed_segments, null, 2);
-        reviewedSegments.disabled = false;
+        reviewedText.value = formatBoundaryText(result.reviewed_segments);
+        reviewedText.disabled = false;
         saveButton.disabled = false;
         wordOutput.textContent = sourceWords.map((word) =>
           `${word.text.trim()} (${word.start.toFixed(2)}–${word.end.toFixed(2)} s)`
@@ -390,85 +422,6 @@
       }
     });
 
-    const textForm = document.getElementById('text-form');
-    const textInput = document.getElementById('text-transcript');
-    const cuesInput = document.getElementById('text-cues');
-    const textStatus = document.getElementById('text-status');
-    const textButton = textForm.querySelector('button');
-    const segmentsOutput = document.getElementById('text-segments');
-    const boundaryList = document.getElementById('boundary-list');
-    const review = document.getElementById('text-review');
-    const reviewStatus = document.getElementById('review-status');
-    const prosodyStatus = document.getElementById('text-prosody');
-    function validateTextInputs() {
-      textInput.setCustomValidity(!textInput.value.trim()
-        ? 'Enter a nonblank synthetic transcript.'
-        : Array.from(textInput.value).length > 5000 ? 'Use at most 5,000 characters.' : '');
-      cuesInput.setCustomValidity(Array.from(cuesInput.value).length > 5000
-        ? 'Use at most 5,000 characters.' : '');
-    }
-    textInput.addEventListener('input', validateTextInputs);
-    cuesInput.addEventListener('input', validateTextInputs);
-    review.addEventListener('input', () => {
-      reviewStatus.textContent = 'Edited locally. Original AI boundary positions are unchanged.';
-    });
-    textForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      validateTextInputs();
-      if (!textForm.reportValidity()) return;
-      textButton.disabled = true;
-      textStatus.textContent = 'Requesting AI suggestions…';
-      segmentsOutput.textContent = '';
-      boundaryList.replaceChildren();
-      prosodyStatus.textContent = '';
-      review.value = '';
-      review.disabled = true;
-      reviewStatus.textContent = '';
-      try {
-        const response = await fetch('/analyze-text', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({transcript: textInput.value,
-            prosodic_cues: cuesInput.value.trim() ? cuesInput.value : null})
-        });
-        if (!response.ok) {
-          const messages = {
-            422: 'Check the transcript and cue length limits.',
-            503: 'Text analysis is not configured on the server.',
-            504: 'Text analysis timed out. Please try again.'
-          };
-          throw new Error(messages[response.status] || 'Text analysis is temporarily unavailable.');
-        }
-        const result = await response.json();
-        const segmented = result.segments.join(' | ');
-        segmentsOutput.textContent = segmented;
-        review.value = segmented;
-        review.disabled = false;
-        reviewStatus.textContent = 'Original AI suggestion. You may edit locally.';
-        prosodyStatus.textContent = result.prosody_status === 'not_supplied'
-          ? 'Prosodic cues not supplied. Suggestions use text alone; no acoustic evidence was inferred.'
-          : 'Suggestions use the manually supplied prosodic cues; no additional acoustic evidence was inferred.';
-        const characters = Array.from(result.transcript);
-        result.boundary_positions.forEach((position) => {
-          const item = document.createElement('li');
-          const before = characters.slice(Math.max(0, position - 16), position).join('');
-          const after = characters.slice(position, position + 16).join('');
-          item.textContent = `${position}: ${before} | ${after}`;
-          boundaryList.appendChild(item);
-        });
-        if (!result.boundary_positions.length) {
-          const item = document.createElement('li');
-          item.textContent = 'No internal boundaries suggested.';
-          boundaryList.appendChild(item);
-        }
-        textStatus.textContent = 'AI suggestions received. Review before use.';
-      } catch (error) {
-        textStatus.textContent = error instanceof TypeError
-          ? 'Unable to reach text analysis. Please try again.'
-          : error.message;
-      } finally {
-        textButton.disabled = false;
-      }
-    });
   </script>
 </body>
 </html>

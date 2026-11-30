@@ -194,6 +194,11 @@ def preserve_cues_after_edit(
     """Keep cues only when both words still match uniquely and remain adjacent."""
     original_keys = [_word_key(word.text) for word in original_words]
     edited_keys = [match.group(0).casefold() for match in re.finditer(r"[\w]+(?:['’][\w]+)*", edited_transcript)]
+    # When every original word index still names the same token in sequence,
+    # repeated words are not ambiguous: retain their cues at those indices.
+    if all(original_keys) and original_keys == edited_keys:
+        return cues
+
     original_counts = Counter(key for key in original_keys if key)
     edited_counts = Counter(edited_keys)
     edited_positions = {
