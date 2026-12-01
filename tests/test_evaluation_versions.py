@@ -18,15 +18,20 @@ def test_runner_selects_versioned_dataset_and_isolated_result_directory():
         runner._evaluation_paths(2, runner.DEFAULT_RESULTS_DIR)
 
 
-def test_v2_artifact_fingerprint_uses_v2_dataset_bytes(tmp_path):
+def test_v2_artifact_fingerprint_uses_v2_dataset_bytes(
+    monkeypatch, tmp_path, synthetic_prompt_examples
+):
     from evals import runner
     from evals.artifacts import EvaluationCheckpointMismatch
-    from evals.data import CASES_V2_FILE, load_cases, load_prompt_examples
+    from evals.data import CASES_V2_FILE, load_cases
     from evals.scoring import CasePrediction
 
     environment = ("synthetic-token", "https://example.invalid/v1", "gpt-6-luna")
     cases = load_cases(CASES_V2_FILE)
-    examples = load_prompt_examples()
+    examples = synthetic_prompt_examples
+    examples_file = tmp_path / "synthetic-prompt-examples.json"
+    examples_file.write_bytes(b"synthetic test fixture fingerprint")
+    monkeypatch.setattr(runner, "EXAMPLES_FILE", examples_file)
     artifacts = runner._create_artifacts(
         cases,
         examples,
@@ -92,7 +97,9 @@ def test_shared_prompt_clarifies_syntax_and_prosodic_ambiguity_without_losing_ru
     assert AS_UNIT_RULES == shared
 
 
-def test_v2_comparison_selects_v2_and_keeps_results_isolated(monkeypatch):
+def test_v2_comparison_selects_v2_and_keeps_results_isolated(
+    monkeypatch, synthetic_prompt_examples
+):
     from evals import runner
     from evals.data import CASES_V2_FILE
     from evals.data import load_cases as actual_load_cases
@@ -129,6 +136,12 @@ def test_v2_comparison_selects_v2_and_keeps_results_isolated(monkeypatch):
         )
 
     monkeypatch.setattr(runner, "load_cases", load_selected)
+    monkeypatch.setattr(runner, "load_prompt_examples", lambda: synthetic_prompt_examples)
+    monkeypatch.setattr(
+        runner,
+        "_model_environment",
+        lambda: ("synthetic-token", "https://example.invalid/v1", "gpt-6-luna"),
+    )
     monkeypatch.setattr(runner, "_create_artifacts", create_artifacts)
     monkeypatch.setattr(runner, "_run_condition", run_condition)
 

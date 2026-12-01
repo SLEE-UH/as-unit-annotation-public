@@ -254,11 +254,11 @@ def test_completed_judge_result_is_reused_without_another_judge_request(monkeypa
 
 
 def test_comparison_resumes_complete_checkpoint_without_repeating_mocked_calls(
-    monkeypatch, tmp_path
+    monkeypatch, tmp_path, synthetic_prompt_examples
 ):
     from app.agent import TextAnalysisResponse
     from evals import runner
-    from evals.data import load_cases, load_prompt_examples
+    from evals.data import load_cases
     from evals.judge import JudgeAssessment
 
     fake_token = "synthetic-test-token"
@@ -269,7 +269,7 @@ def test_comparison_resumes_complete_checkpoint_without_repeating_mocked_calls(
     monkeypatch.setenv("LLM_MODEL", fake_model)
     monkeypatch.setattr(runner, "_model_environment", lambda: (fake_token, fake_endpoint, fake_model))
     cases = load_cases()
-    examples = load_prompt_examples()
+    examples = synthetic_prompt_examples
     annotation_calls = []
     judge_calls = []
 
