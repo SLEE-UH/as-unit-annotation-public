@@ -4,6 +4,7 @@ import json
 import pytest
 
 from evals.artifacts import (
+    Condition,
     EvaluationArtifacts,
     EvaluationCheckpointMismatch,
     create_run_fingerprint,
@@ -24,7 +25,7 @@ def _case() -> EvaluationCase:
     )
 
 
-def _record_success(artifacts: EvaluationArtifacts, condition: str) -> None:
+def _record_success(artifacts: EvaluationArtifacts, condition: Condition) -> None:
     case = _case()
     artifacts.record_annotation(
         condition,
@@ -270,6 +271,9 @@ def test_comparison_resumes_complete_checkpoint_without_repeating_mocked_calls(
     monkeypatch.setattr(runner, "_model_environment", lambda: (fake_token, fake_endpoint, fake_model))
     cases = load_cases()
     examples = synthetic_prompt_examples
+    examples_file = tmp_path / "synthetic-prompt-examples.json"
+    examples_file.write_bytes(b"synthetic test fixture fingerprint")
+    monkeypatch.setattr(runner, "EXAMPLES_FILE", examples_file)
     annotation_calls = []
     judge_calls = []
 
