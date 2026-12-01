@@ -1,7 +1,57 @@
-# Locally supplied source excerpts are only for authorized local evaluation.
-/evals/prompt_examples_v1.json
-/evals/results/
+# Repository metadata and local environments
+.git/
+.venv/
+**/.venv/
+
+# Local caches and generated files
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytest*/
+.cache/
+**/.cache/
+.coverage*
+htmlcov/
+
+# Credentials and local configuration
 .env
 .env.*
+**/.env*
 *.env
 *.env.*
+.aws/
+.codex/
+.gcloud/
+.ssh/
+*.pem
+*.key
+
+# Tests, evaluation inputs, checkpoints, and local-only materials
+tests/
+evals/
+docs/
+.agents/
+.superpowers/
+
+# Local recordings
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
+*.webm
+**/*.mp3
+**/*.wav
+**/*.flac
+**/*.m4a
+**/*.ogg
+**/*.webm
+
+# Python build output
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info/
