@@ -15,3 +15,7 @@ wheels/
 *.env
 *.env.*
 .superpowers/
+
+# Locally supplied three-shot examples; do not publish source excerpts.
+/evals/prompt_examples_v1.json
+/evals/results/
