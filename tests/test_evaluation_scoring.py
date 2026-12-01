@@ -78,7 +78,7 @@ def test_versioned_artifacts_preserve_human_labels_and_prompt_example_separation
     assert len(cases) == 15
     assert sum(len(case.reference_internal_boundaries) for case in cases) == 5
     assert sum(len(case.reference_segments) for case in cases) == 20
-    assert len(examples) == 3
+    assert len(synthetic_prompt_examples) == 3
     assert not audit.overlapping_transcripts
     assert audit.transcript_reconstruction_failures == ()
     case_five = next(case for case in cases if case.case_id == "case_05")
