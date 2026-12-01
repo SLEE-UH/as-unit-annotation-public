@@ -13,7 +13,7 @@ This project is an Automatic AS-unit Annotation Application for linguists and sp
 - `app/agent.py`: Pydantic AI schemas, server-only model configuration, structured AS-unit suggestions and source-grounded Q&A, bounded validation retries and safe failures.
 - `app/rules.py`: plain Python rules, exact segment reconstruction, Unicode UI boundary offsets, and deterministic annotation rules, without FastAPI or LLM imports.
 - `tests/`: preserved skeleton tests and synthetic rule/API/agent/audio/prosody/database tests; `conftest.py` blocks real model requests.
-- `evals/`: versioned synthetic Pydantic Evals cases, separate three-shot examples, deterministic evaluators, LLM-judge rubric, and human comparisons. Logfire captures trace structure/case IDs/scores only.
+- `evals/`: versioned synthetic Pydantic Evals cases, separate local-only three-shot examples, deterministic evaluators, LLM-judge rubric, human comparisons, and `evals/recovery.py` for approval-gated retries of the fixed v2 failed-case set into separate recovery artifacts. `evals/artifacts.py` writes atomic resumable checkpoints plus final results and randomized blinded ratings under Git/Docker-ignored `evals/results/`. Logfire captures trace structure/case IDs/scores only.
 - Root/deployment: `Dockerfile`, GitHub Actions, and Cloud Run/Secret Manager configuration.
 - `.agents/skills/`: pinned upstream Superpowers skills; a workshop custom skill will be separate work.
 - Split modules by responsibility when necessary, and update this layout to describe the resulting structure.

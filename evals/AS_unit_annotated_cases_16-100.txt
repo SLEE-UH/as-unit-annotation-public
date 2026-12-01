@@ -1,0 +1,942 @@
+MANUAL AS-UNIT ANNOTATIONS — CASES 16–100
+
+Human-supplied boundaries; slash markers converted to | at internal word gaps only. Terminal boundaries excluded. Original transcript and synthetic acoustic cues retained. Cases 01–15 remain in v1.
+
+Case 16
+Transcript: I missed the first ferry this morning, so I walked to the market and bought a sandwich while I waited.
+Acoustic cues:
+   7 -> 8   morning, -> so: 640 ms; falling pitch
+  13 -> 14  market -> and: 180 ms; flat pitch
+  17 -> 18  sandwich -> while: 130 ms; rising pitch
+
+Your annotation: I missed the first ferry this morning, | so I walked to the market and bought a sandwich while I waited.
+
+------------------------------------------------------------------------
+
+Case 17
+Transcript: My neighbor grows tomatoes behind the garage, and her daughter sells them at the weekend market.
+Acoustic cues:
+   7 -> 8   garage, -> and: 320 ms; falling pitch
+  10 -> 11  daughter -> sells: pause unknown; unknown pitch
+  15 -> 16  weekend -> market.: 110 ms; flat pitch
+
+Your annotation: My neighbor grows tomatoes behind the garage, | and her daughter sells them at the weekend market.
+
+------------------------------------------------------------------------
+
+Case 18
+Transcript: Before the shop closed, we returned the tools that we had borrowed from the owner.
+Acoustic cues:
+   4 -> 5   closed, -> we: 720 ms; rising pitch
+   8 -> 9   tools -> that: 180 ms; falling pitch
+  14 -> 15  the -> owner.: pause unknown; flat pitch
+
+Your annotation: Before the shop closed, we returned the tools that we had borrowed from the owner.
+
+------------------------------------------------------------------------
+
+Case 19
+Transcript: I washed the cups and dried the plates and put everything back in the cupboard.
+Acoustic cues:
+   4 -> 5   cups -> and: 500 ms; falling pitch
+   8 -> 9   plates -> and: 260 ms; flat pitch
+  11 -> 12  everything -> back: pause unknown; unknown pitch
+
+Your annotation: I washed the cups | and dried the plates and put everything back in the cupboard.
+
+------------------------------------------------------------------------
+
+Case 20
+Transcript: A small bowl of rice, some grilled fish, and a glass of water, please.
+Acoustic cues:
+   5 -> 6   rice, -> some: 540 ms; falling pitch
+   8 -> 9   fish, -> and: 210 ms; rising pitch
+  13 -> 14  water, -> please.: 140 ms; flat pitch
+
+Your annotation: A small bowl of rice, | some grilled fish, and a glass of water, please.
+
+------------------------------------------------------------------------
+
+Case 21
+Transcript: We were supposed to meet at noon, but the bus was late, so I called from the station.
+Acoustic cues:
+   7 -> 8   noon, -> but: 470 ms; rising pitch
+  12 -> 13  late, -> so: 780 ms; flat pitch
+  15 -> 16  called -> from: pause unknown; falling pitch
+
+Your annotation: We were supposed to meet at noon, | but the bus was late, so I called from the station.
+
+------------------------------------------------------------------------
+
+Case 22
+Transcript: The woman who lives upstairs has a dog that barks whenever the elevator stops.
+Acoustic cues:
+   2 -> 3   woman -> who: 140 ms; rising pitch
+   8 -> 9   dog -> that: 560 ms; falling pitch
+  10 -> 11  barks -> whenever: 200 ms; flat pitch
+
+Your annotation: The woman who lives upstairs has a dog that barks whenever the elevator stops.
+
+------------------------------------------------------------------------
+
+Case 23
+Transcript: I took the blanket outside, shook the dust off it, and left it in the sun.
+Acoustic cues:
+   5 -> 6   outside, -> shook: 620 ms; rising pitch
+  10 -> 11  it, -> and: 500 ms; falling pitch
+  13 -> 14  it -> in: pause unknown; flat pitch
+
+Your annotation: I took the blanket outside, | shook the dust off it, | and left it in the sun.
+
+------------------------------------------------------------------------
+
+Case 24
+Transcript: Well, I mean, the second door on the left, the one with the green sign.
+Acoustic cues:
+   1 -> 2   Well, -> I: 200 ms; unknown pitch
+   3 -> 4   mean, -> the: 310 ms; rising pitch
+   9 -> 10  left, -> the: 680 ms; flat pitch
+
+Your annotation: Well, I mean, the second door on the left, | the one with the green sign.
+
+------------------------------------------------------------------------
+
+Case 25
+Transcript: I wanted the red folder, no, sorry, the yellow folder with the receipt inside.
+Acoustic cues:
+   5 -> 6   folder, -> no,: 170 ms; falling pitch
+   6 -> 7   no, -> sorry,: 110 ms; flat pitch
+   7 -> 8   sorry, -> the: 550 ms; rising pitch
+
+Your annotation: I wanted the red folder, no, sorry, | the yellow folder with the receipt inside.
+
+------------------------------------------------------------------------
+
+Case 26
+Transcript: The soup was still hot when I got home, although I had been on the bus for forty minutes.
+Acoustic cues:
+   5 -> 6   hot -> when: 680 ms; falling pitch
+   9 -> 10  home, -> although: 300 ms; rising pitch
+  16 -> 17  bus -> for: pause unknown; unknown pitch
+
+Your annotation: The soup was still hot when I got home, although I had been on the bus for forty minutes.
+
+------------------------------------------------------------------------
+
+Case 27
+Transcript: She checked the address and wrote it on the envelope, then she handed it to me.
+Acoustic cues:
+   4 -> 5   address -> and: 100 ms; flat pitch
+  10 -> 11  envelope, -> then: 480 ms; falling pitch
+  14 -> 15  it -> to: 130 ms; flat pitch
+
+Your annotation: She checked the address and wrote it on the envelope, | then she handed it to me.
+
+------------------------------------------------------------------------
+
+Case 28
+Transcript: I can make the salad or you can order something from the cafe if you prefer.
+Acoustic cues:
+   5 -> 6   salad -> or: 510 ms; rising pitch
+  13 -> 14  cafe -> if: 150 ms; falling pitch
+  15 -> 16  you -> prefer.: pause unknown; unknown pitch
+
+Your annotation: I can make the salad | or you can order something from the cafe if you prefer.
+
+------------------------------------------------------------------------
+
+Case 29
+Transcript: In the top drawer, under the old photographs, next to the scissors.
+Acoustic cues:
+   4 -> 5   drawer, -> under: 570 ms; rising pitch
+   8 -> 9   photographs, -> next: 240 ms; falling pitch
+  11 -> 12  the -> scissors.: pause unknown; flat pitch
+
+Your annotation: In the top drawer, | under the old photographs, next to the scissors.
+
+------------------------------------------------------------------------
+
+Case 30
+Transcript: When my phone stopped working, I borrowed my brother's phone because I needed to check the time.
+Acoustic cues:
+   5 -> 6   working, -> I: 500 ms; falling pitch
+  10 -> 11  phone -> because: 200 ms; flat pitch
+  13 -> 14  needed -> to: pause unknown; rising pitch
+
+Your annotation: When my phone stopped working, I borrowed my brother's phone because I needed to check the time.
+
+------------------------------------------------------------------------
+
+Case 31
+Transcript: I opened the email and read the instructions and printed the last page for my colleague.
+Acoustic cues:
+   4 -> 5   email -> and: 490 ms; falling pitch
+   8 -> 9   instructions -> and: 510 ms; flat pitch
+  13 -> 14  page -> for: 150 ms; unknown pitch
+
+Your annotation: I opened the email and read the instructions | and printed the last page for my colleague.
+
+------------------------------------------------------------------------
+
+Case 32
+Transcript: The room was too dark to read in, and the lamp on the desk didn't work either.
+Acoustic cues:
+   8 -> 9   in, -> and: 650 ms; rising pitch
+  11 -> 12  lamp -> on: pause unknown; flat pitch
+  16 -> 17  work -> either.: 100 ms; falling pitch
+
+Your annotation: The room was too dark to read in, | and the lamp on the desk didn't work either.
+
+------------------------------------------------------------------------
+
+Case 33
+Transcript: I thought, I thought we had another bag in the car, but maybe I left it at home.
+Acoustic cues:
+   2 -> 3   thought, -> I: 130 ms; flat pitch
+   4 -> 5   thought -> we: pause unknown; unknown pitch
+  11 -> 12  car, -> but: 520 ms; falling pitch
+
+Your annotation: I thought, I thought we had another bag in the car, | but maybe I left it at home.
+
+------------------------------------------------------------------------
+
+Case 34
+Transcript: Just the two seats by the window, not the ones near the kitchen.
+Acoustic cues:
+   7 -> 8   window, -> not: 590 ms; falling pitch
+  10 -> 11  ones -> near: 150 ms; rising pitch
+  12 -> 13  the -> kitchen.: pause unknown; flat pitch
+
+Your annotation: Just the two seats by the window, | not the ones near the kitchen.
+
+------------------------------------------------------------------------
+
+Case 35
+Transcript: We turned left at the bridge, walked past the bakery, and crossed the street at the next light.
+Acoustic cues:
+   6 -> 7   bridge, -> walked: 300 ms; rising pitch
+  10 -> 11  bakery, -> and: 750 ms; falling pitch
+  14 -> 15  street -> at: pause unknown; unknown pitch
+
+Your annotation: We turned left at the bridge, walked past the bakery, | and crossed the street at the next light.
+
+------------------------------------------------------------------------
+
+Case 36
+Transcript: Because the freezer was full, I put the bread in the fridge, and it went hard by the next day.
+Acoustic cues:
+   5 -> 6   full, -> I: 560 ms; flat pitch
+  12 -> 13  fridge, -> and: 290 ms; falling pitch
+  16 -> 17  hard -> by: 160 ms; rising pitch
+
+Your annotation: Because the freezer was full, | I put the bread in the fridge, | and it went hard by the next day.
+
+------------------------------------------------------------------------
+
+Case 37
+Transcript: My sister wanted to come with us but she had to work until six.
+Acoustic cues:
+   7 -> 8   us -> but: 200 ms; flat pitch
+  10 -> 11  had -> to: pause unknown; unknown pitch
+  12 -> 13  work -> until: 570 ms; rising pitch
+
+Your annotation: My sister wanted to come with us | but she had to work until six.
+
+------------------------------------------------------------------------
+
+Case 38
+Transcript: The chair beside the piano. The little round one with the broken leg.
+Acoustic cues:
+   5 -> 6   piano. -> The: 820 ms; falling pitch
+   9 -> 10  one -> with: 180 ms; flat pitch
+  12 -> 13  broken -> leg.: pause unknown; rising pitch
+
+Your annotation: The chair beside the piano. | The little round one with the broken leg.
+
+------------------------------------------------------------------------
+
+Case 39
+Transcript: He rang the bell and knocked on the door but nobody answered.
+Acoustic cues:
+   4 -> 5   bell -> and: 580 ms; falling pitch
+   9 -> 10  door -> but: 420 ms; rising pitch
+  11 -> 12  nobody -> answered.: 100 ms; flat pitch
+
+Your annotation: He rang the bell | and knocked on the door but nobody answered.
+
+------------------------------------------------------------------------
+
+Case 40
+Transcript: I left early, I left around seven, and I got there just before the rain started.
+Acoustic cues:
+   3 -> 4   early, -> I: 280 ms; rising pitch
+   7 -> 8   seven, -> and: 600 ms; falling pitch
+  11 -> 12  there -> just: 140 ms; flat pitch
+
+Your annotation: I left early, | I left around seven, | and I got there just before the rain started.
+
+------------------------------------------------------------------------
+
+Case 41
+Transcript: Even though the parking lot was empty, the gate was locked and we couldn't get inside.
+Acoustic cues:
+   7 -> 8   empty, -> the: 510 ms; rising pitch
+  11 -> 12  locked -> and: pause unknown; falling pitch
+  15 -> 16  get -> inside.: 100 ms; flat pitch
+
+Your annotation: Even though the parking lot was empty, the gate was locked and we couldn't get inside.
+
+------------------------------------------------------------------------
+
+Case 42
+Transcript: No tickets for Friday, unfortunately, but there are two for Saturday afternoon.
+Acoustic cues:
+   4 -> 5   Friday, -> unfortunately,: 230 ms; flat pitch
+   5 -> 6   unfortunately, -> but: 670 ms; falling pitch
+   9 -> 10  two -> for: pause unknown; unknown pitch
+
+Your annotation: No tickets for Friday, unfortunately, | but there are two for Saturday afternoon.
+
+------------------------------------------------------------------------
+
+Case 43
+Transcript: The wind knocked over the sign and scattered the papers across the sidewalk.
+Acoustic cues:
+   6 -> 7   sign -> and: 499 ms; falling pitch
+  10 -> 11  papers -> across: 120 ms; rising pitch
+  12 -> 13  the -> sidewalk.: pause unknown; flat pitch
+
+Your annotation: The wind knocked over the sign and scattered the papers across the sidewalk.
+
+------------------------------------------------------------------------
+
+Case 44
+Transcript: We need more paper for the printer, and I think we're almost out of ink as well.
+Acoustic cues:
+   7 -> 8   printer, -> and: 100 ms; falling pitch
+  10 -> 11  think -> we're: 200 ms; flat pitch
+  15 -> 16  ink -> as: pause unknown; unknown pitch
+
+Your annotation: We need more paper for the printer, | and I think we're almost out of ink as well.
+
+------------------------------------------------------------------------
+
+Case 45
+Transcript: Um, the last bus, the last bus from the airport, does it stop near the library?
+Acoustic cues:
+   1 -> 2   Um, -> the: 150 ms; unknown pitch
+   4 -> 5   bus, -> the: 380 ms; rising pitch
+  10 -> 11  airport, -> does: 550 ms; falling pitch
+  13 -> 14  stop -> near: 120 ms; flat pitch
+
+Your annotation: Um, the last bus, the last bus from the airport, | does it stop near the library?
+
+------------------------------------------------------------------------
+
+Case 46
+Transcript: I bought a ticket online because the queue was long, but I still had to wait at the entrance.
+Acoustic cues:
+   5 -> 6   online -> because: 680 ms; rising pitch
+  10 -> 11  long, -> but: 500 ms; flat pitch
+  16 -> 17  wait -> at: 140 ms; falling pitch
+
+Your annotation: I bought a ticket online | because the queue was long, | but I still had to wait at the entrance.
+
+------------------------------------------------------------------------
+
+Case 47
+Transcript: They fed the chickens and watered the plants before they went to breakfast.
+Acoustic cues:
+   4 -> 5   chickens -> and: 530 ms; rising pitch
+   8 -> 9   plants -> before: 220 ms; falling pitch
+  11 -> 12  went -> to: pause unknown; flat pitch
+
+Your annotation: They fed the chickens | and watered the plants before they went to breakfast.
+
+------------------------------------------------------------------------
+
+Case 48
+Transcript: Two large coffees and one small tea, with milk on the side.
+Acoustic cues:
+   3 -> 4   coffees -> and: 610 ms; flat pitch
+   7 -> 8   tea, -> with: 510 ms; falling pitch
+   9 -> 10  milk -> on: 200 ms; rising pitch
+
+Your annotation: Two large coffees | and one small tea, | with milk on the side.
+
+------------------------------------------------------------------------
+
+Case 49
+Transcript: The screen went blank, so I pressed the button again, and then it started making a strange noise.
+Acoustic cues:
+   4 -> 5   blank, -> so: 380 ms; falling pitch
+  10 -> 11  again, -> and: 730 ms; rising pitch
+  14 -> 15  started -> making: pause unknown; unknown pitch
+
+Your annotation: The screen went blank, | so I pressed the button again, | and then it started making a strange noise.
+
+------------------------------------------------------------------------
+
+Case 50
+Transcript: If you find my glasses, could you put them on the table where I left my book?
+Acoustic cues:
+   5 -> 6   glasses, -> could: 490 ms; rising pitch
+  12 -> 13  table -> where: 640 ms; falling pitch
+  16 -> 17  my -> book?: pause unknown; flat pitch
+
+Your annotation: If you find my glasses, could you put them on the table where I left my book?
+
+------------------------------------------------------------------------
+
+Case 51
+Transcript: She picked up the parcel and carried it upstairs and left it outside my room.
+Acoustic cues:
+   5 -> 6   parcel -> and: 500 ms; rising pitch
+   9 -> 10  upstairs -> and: 499 ms; rising pitch
+  12 -> 13  it -> outside: 120 ms; flat pitch
+
+Your annotation: She picked up the parcel | and carried it upstairs and left it outside my room.
+
+------------------------------------------------------------------------
+
+Case 52
+Transcript: I was looking for the notebook with the blue cover, or actually the black one.
+Acoustic cues:
+  10 -> 11  cover, -> or: 310 ms; rising pitch
+  11 -> 12  or -> actually: 110 ms; unknown pitch
+  12 -> 13  actually -> the: 530 ms; falling pitch
+
+Your annotation: I was looking for the notebook with the blue cover, | or actually the black one.
+
+------------------------------------------------------------------------
+
+Case 53
+Transcript: The train stopped suddenly, people looked out the windows, and someone asked what had happened.
+Acoustic cues:
+   4 -> 5   suddenly, -> people: 250 ms; flat pitch
+   9 -> 10  windows, -> and: 610 ms; falling pitch
+  12 -> 13  asked -> what: 170 ms; rising pitch
+
+Your annotation: The train stopped suddenly, people looked out the windows, | and someone asked what had happened.
+
+------------------------------------------------------------------------
+
+Case 54
+Transcript: Not this weekend, maybe the weekend after that.
+Acoustic cues:
+   3 -> 4   weekend, -> maybe: 550 ms; rising pitch
+   6 -> 7   weekend -> after: 180 ms; flat pitch
+   7 -> 8   after -> that.: pause unknown; unknown pitch
+
+Your annotation: Not this weekend, | maybe the weekend after that.
+
+------------------------------------------------------------------------
+
+Case 55
+Transcript: I couldn't hear what the receptionist said because the music was too loud.
+Acoustic cues:
+   3 -> 4   hear -> what: 120 ms; falling pitch
+   7 -> 8   said -> because: 520 ms; falling pitch
+  10 -> 11  music -> was: pause unknown; flat pitch
+
+Your annotation: I couldn't hear what the receptionist said | because the music was too loud.
+
+------------------------------------------------------------------------
+
+Case 56
+Transcript: We packed the dishes, wrapped the glasses in paper, and labeled the boxes before the movers arrived.
+Acoustic cues:
+   4 -> 5   dishes, -> wrapped: 500 ms; flat pitch
+   9 -> 10  paper, -> and: 500 ms; rising pitch
+  13 -> 14  boxes -> before: 400 ms; falling pitch
+
+Your annotation: We packed the dishes, | wrapped the glasses in paper, | and labeled the boxes before the movers arrived.
+
+------------------------------------------------------------------------
+
+Case 57
+Transcript: The first lecture was interesting, but the room was freezing, and I couldn't concentrate after the break.
+Acoustic cues:
+   5 -> 6   interesting, -> but: 620 ms; falling pitch
+  10 -> 11  freezing, -> and: 170 ms; flat pitch
+  14 -> 15  concentrate -> after: pause unknown; rising pitch
+
+Your annotation: The first lecture was interesting, | but the room was freezing, | and I couldn't concentrate after the break.
+
+------------------------------------------------------------------------
+
+Case 58
+Transcript: That little bookstore near the river, the one that opens late on Sundays.
+Acoustic cues:
+   6 -> 7   river, -> the: 499 ms; falling pitch
+   8 -> 9   one -> that: 550 ms; rising pitch
+  11 -> 12  late -> on: 130 ms; flat pitch
+
+Your annotation: That little bookstore near the river, the one that opens late on Sundays.
+
+------------------------------------------------------------------------
+
+Case 59
+Transcript: I was going to say Monday, Monday morning, but Tuesday would probably be easier for everyone.
+Acoustic cues:
+   6 -> 7   Monday, -> Monday: 210 ms; flat pitch
+   8 -> 9   morning, -> but: 700 ms; rising pitch
+  14 -> 15  easier -> for: pause unknown; unknown pitch
+
+Your annotation: I was going to say Monday, Monday morning, | but Tuesday would probably be easier for everyone.
+
+------------------------------------------------------------------------
+
+Case 60
+Transcript: Although I had copied the file, I couldn't open it when the computer restarted.
+Acoustic cues:
+   6 -> 7   file, -> I: 610 ms; falling pitch
+  10 -> 11  it -> when: 180 ms; falling pitch
+  13 -> 14  computer -> restarted.: pause unknown; flat pitch
+
+Your annotation: Although I had copied the file, I couldn't open it when the computer restarted.
+
+------------------------------------------------------------------------
+
+Case 61
+Transcript: The kids ran into the garden and jumped over the puddles and started laughing.
+Acoustic cues:
+   6 -> 7   garden -> and: 160 ms; falling pitch
+  11 -> 12  puddles -> and: 570 ms; rising pitch
+  13 -> 14  started -> laughing.: pause unknown; unknown pitch
+
+Your annotation: The kids ran into the garden and jumped over the puddles | and started laughing.
+
+------------------------------------------------------------------------
+
+Case 62
+Transcript: You can leave the bags here, or we can take them upstairs if the room is ready.
+Acoustic cues:
+   6 -> 7   here, -> or: 500 ms; falling pitch
+  12 -> 13  upstairs -> if: 510 ms; flat pitch
+  15 -> 16  room -> is: pause unknown; unknown pitch
+
+Your annotation: You can leave the bags here, | or we can take them upstairs | if the room is ready.
+
+------------------------------------------------------------------------
+
+Case 63
+Transcript: A bus stop right outside the hotel, and a grocery store across the road.
+Acoustic cues:
+   7 -> 8   hotel, -> and: 520 ms; rising pitch
+  11 -> 12  store -> across: 170 ms; flat pitch
+  13 -> 14  the -> road.: pause unknown; falling pitch
+
+Your annotation: A bus stop right outside the hotel, | and a grocery store across the road.
+
+------------------------------------------------------------------------
+
+Case 64
+Transcript: I wrote down the number and checked it twice because the last digit was hard to read.
+Acoustic cues:
+   5 -> 6   number -> and: 500 ms; flat pitch
+   9 -> 10  twice -> because: 480 ms; falling pitch
+  15 -> 16  hard -> to: pause unknown; rising pitch
+
+Your annotation: I wrote down the number | and checked it twice because the last digit was hard to read.
+
+------------------------------------------------------------------------
+
+Case 65
+Transcript: I didn't see the message, I was in a meeting, and my phone was in my bag.
+Acoustic cues:
+   5 -> 6   message, -> I: 280 ms; falling pitch
+  10 -> 11  meeting, -> and: 700 ms; flat pitch
+  13 -> 14  phone -> was: 140 ms; flat pitch
+
+Your annotation: I didn't see the message, I was in a meeting, | and my phone was in my bag.
+
+------------------------------------------------------------------------
+
+Case 66
+Transcript: Uh, I took the wrong turn, I mean I got off at the wrong stop, so I had to walk back.
+Acoustic cues:
+   1 -> 2   Uh, -> I: 170 ms; unknown pitch
+   6 -> 7   turn, -> I: 300 ms; rising pitch
+  15 -> 16  stop, -> so: 610 ms; falling pitch
+  20 -> 21  walk -> back.: pause unknown; flat pitch
+
+Your annotation: Uh, I took the wrong turn, I mean I got off at the wrong stop, | so I had to walk back.
+
+------------------------------------------------------------------------
+
+Case 67
+Transcript: The book that you gave me last month is on my desk, and I've already read the first chapter.
+Acoustic cues:
+   2 -> 3   book -> that: 650 ms; rising pitch
+   8 -> 9   month -> is: 230 ms; falling pitch
+  12 -> 13  desk, -> and: 499 ms; falling pitch
+
+Your annotation: The book that you gave me last month is on my desk, | and I've already read the first chapter.
+
+------------------------------------------------------------------------
+
+Case 68
+Transcript: We walked along the beach and collected shells and took a few pictures as the sun went down.
+Acoustic cues:
+   5 -> 6   beach -> and: 100 ms; flat pitch
+   8 -> 9   shells -> and: 650 ms; falling pitch
+  13 -> 14  pictures -> as: 160 ms; rising pitch
+
+Your annotation: We walked along the beach and collected shells | and took a few pictures as the sun went down.
+
+------------------------------------------------------------------------
+
+Case 69
+Transcript: On the shelf above the sink, beside the jar of sugar.
+Acoustic cues:
+   6 -> 7   sink, -> beside: 500 ms; unknown pitch
+   9 -> 10  jar -> of: 110 ms; flat pitch
+  10 -> 11  of -> sugar.: pause unknown; falling pitch
+
+Your annotation: On the shelf above the sink, | beside the jar of sugar.
+
+------------------------------------------------------------------------
+
+Case 70
+Transcript: I think the battery is dead, but I'm not sure whether the charger is working.
+Acoustic cues:
+   6 -> 7   dead, -> but: 510 ms; falling pitch
+  10 -> 11  sure -> whether: 190 ms; rising pitch
+  13 -> 14  charger -> is: pause unknown; flat pitch
+
+Your annotation: I think the battery is dead, | but I'm not sure whether the charger is working.
+
+------------------------------------------------------------------------
+
+Case 71
+Transcript: If the price goes up again, I'll cancel the subscription, and we can use the free version instead.
+Acoustic cues:
+   6 -> 7   again, -> I'll: 500 ms; rising pitch
+  10 -> 11  subscription, -> and: 500 ms; falling pitch
+  17 -> 18  version -> instead.: 130 ms; flat pitch
+
+Your annotation: If the price goes up again, I'll cancel the subscription, | and we can use the free version instead.
+
+------------------------------------------------------------------------
+
+Case 72
+Transcript: He put the jacket on and zipped it up and ran out to catch the bus.
+Acoustic cues:
+   5 -> 6   on -> and: 501 ms; falling pitch
+   9 -> 10  up -> and: 499 ms; flat pitch
+  12 -> 13  out -> to: 180 ms; unknown pitch
+
+Your annotation: He put the jacket on | and zipped it up and ran out to catch the bus.
+
+------------------------------------------------------------------------
+
+Case 73
+Transcript: It was a really, really long walk from the station, especially with all those bags.
+Acoustic cues:
+   4 -> 5   really, -> really: 120 ms; flat pitch
+  10 -> 11  station, -> especially: 510 ms; rising pitch
+  14 -> 15  those -> bags.: pause unknown; unknown pitch
+
+Your annotation: It was a really, really long walk from the station, | especially with all those bags.
+
+------------------------------------------------------------------------
+
+Case 74
+Transcript: The window seat, please. And a bottle of water if you have one.
+Acoustic cues:
+   3 -> 4   seat, -> please.: 150 ms; rising pitch
+   4 -> 5   please. -> And: 700 ms; falling pitch
+   9 -> 10  water -> if: 240 ms; flat pitch
+
+Your annotation: The window seat, please. | And a bottle of water if you have one.
+
+------------------------------------------------------------------------
+
+Case 75
+Transcript: I asked my cousin to help me move the table, but he said he had hurt his shoulder.
+Acoustic cues:
+  10 -> 11  table, -> but: pause unknown; rising pitch
+  13 -> 14  said -> he: 120 ms; flat pitch
+  16 -> 17  hurt -> his: 170 ms; falling pitch
+
+Your annotation: I asked my cousin to help me move the table, | but he said he had hurt his shoulder.
+
+------------------------------------------------------------------------
+
+Case 76
+Transcript: While the sauce was cooking, I chopped the onions and put the plates on the table.
+Acoustic cues:
+   5 -> 6   cooking, -> I: 520 ms; falling pitch
+   9 -> 10  onions -> and: 580 ms; flat pitch
+  13 -> 14  plates -> on: pause unknown; rising pitch
+
+Your annotation: While the sauce was cooking, I chopped the onions | and put the plates on the table.
+
+------------------------------------------------------------------------
+
+Case 77
+Transcript: The lights came back on and the fan started spinning, and everyone went back to work.
+Acoustic cues:
+   5 -> 6   on -> and: 260 ms; falling pitch
+  10 -> 11  spinning, -> and: 500 ms; unknown pitch
+  14 -> 15  back -> to: 120 ms; flat pitch
+
+Your annotation: The lights came back on and the fan started spinning, | and everyone went back to work.
+
+------------------------------------------------------------------------
+
+Case 78
+Transcript: Just a few minutes, maybe ten, before we have to leave.
+Acoustic cues:
+   4 -> 5   minutes, -> maybe: 180 ms; rising pitch
+   6 -> 7   ten, -> before: 610 ms; falling pitch
+   9 -> 10  have -> to: pause unknown; flat pitch
+
+Your annotation: Just a few minutes, maybe ten, | before we have to leave.
+
+------------------------------------------------------------------------
+
+Case 79
+Transcript: I used to take the bus every day, but now I cycle unless it's raining.
+Acoustic cues:
+   8 -> 9   day, -> but: 100 ms; rising pitch
+  12 -> 13  cycle -> unless: 540 ms; falling pitch
+  14 -> 15  it's -> raining.: pause unknown; unknown pitch
+
+Your annotation: I used to take the bus every day, | but now I cycle unless it's raining.
+
+------------------------------------------------------------------------
+
+Case 80
+Transcript: She turned off the radio and opened the window and listened to the birds in the garden.
+Acoustic cues:
+   5 -> 6   radio -> and: 400 ms; falling pitch
+   9 -> 10  window -> and: 560 ms; rising pitch
+  14 -> 15  birds -> in: 160 ms; flat pitch
+
+Your annotation: She turned off the radio and opened the window | and listened to the birds in the garden.
+
+------------------------------------------------------------------------
+
+Case 81
+Transcript: There was a man, a man with a large suitcase, standing near the entrance when I arrived.
+Acoustic cues:
+   4 -> 5   man, -> a: 220 ms; flat pitch
+  10 -> 11  suitcase, -> standing: 500 ms; rising pitch
+  14 -> 15  entrance -> when: 170 ms; falling pitch
+
+Your annotation: There was a man, a man with a large suitcase, standing near the entrance when I arrived.
+
+------------------------------------------------------------------------
+
+Case 82
+Transcript: We should have enough chairs for everyone, and if we don't, there's a bench in the hallway.
+Acoustic cues:
+   7 -> 8   everyone, -> and: 720 ms; falling pitch
+  11 -> 12  don't, -> there's: 500 ms; falling pitch
+  14 -> 15  bench -> in: pause unknown; flat pitch
+
+Your annotation: We should have enough chairs for everyone, | and if we don't, there's a bench in the hallway.
+
+------------------------------------------------------------------------
+
+Case 83
+Transcript: The coffee shop at the corner, not the big one inside the station, the other one.
+Acoustic cues:
+   6 -> 7   corner, -> not: 350 ms; rising pitch
+  13 -> 14  station, -> the: 640 ms; falling pitch
+  15 -> 16  other -> one.: 100 ms; flat pitch
+
+Your annotation: The coffee shop at the corner, not the big one inside the station, | the other one.
+
+------------------------------------------------------------------------
+
+Case 84
+Transcript: I called the clinic and explained the problem and asked whether there was an appointment available.
+Acoustic cues:
+   4 -> 5   clinic -> and: 500 ms; falling pitch
+   8 -> 9   problem -> and: 520 ms; flat pitch
+  10 -> 11  asked -> whether: 180 ms; falling pitch
+
+Your annotation: I called the clinic | and explained the problem | and asked whether there was an appointment available.
+
+------------------------------------------------------------------------
+
+Case 85
+Transcript: I was afraid that the road would be flooded because it had rained all night, but it was fine.
+Acoustic cues:
+   3 -> 4   afraid -> that: 530 ms; rising pitch
+   9 -> 10  flooded -> because: 240 ms; flat pitch
+  15 -> 16  night, -> but: 650 ms; rising pitch
+
+Your annotation: I was afraid that the road would be flooded because it had rained all night, | but it was fine.
+
+------------------------------------------------------------------------
+
+Case 86
+Transcript: We can wait here for another ten minutes, we can go inside, or we can try the other entrance.
+Acoustic cues:
+   8 -> 9   minutes, -> we: 499 ms; falling pitch
+  12 -> 13  inside, -> or: 500 ms; rising pitch
+  18 -> 19  other -> entrance.: pause unknown; flat pitch
+
+Your annotation: We can wait here for another ten minutes, | we can go inside, | or we can try the other entrance.
+
+------------------------------------------------------------------------
+
+Case 87
+Transcript: The old wooden box with the brass handle. Nothing else from that cupboard.
+Acoustic cues:
+   4 -> 5   box -> with: 180 ms; rising pitch
+   8 -> 9   handle. -> Nothing: 600 ms; flat pitch
+  10 -> 11  else -> from: pause unknown; unknown pitch
+
+Your annotation: The old wooden box with the brass handle. | Nothing else from that cupboard.
+
+------------------------------------------------------------------------
+
+Case 88
+Transcript: I met the guy who repaired our bicycle, and he told me where to find a cheaper pump.
+Acoustic cues:
+   4 -> 5   guy -> who: 500 ms; falling pitch
+   8 -> 9   bicycle, -> and: 550 ms; rising pitch
+  12 -> 13  me -> where: 120 ms; flat pitch
+
+Your annotation: I met the guy who repaired our bicycle, | and he told me where to find a cheaper pump.
+
+------------------------------------------------------------------------
+
+Case 89
+Transcript: He took off his shoes and put them by the door, then he sat down and read the newspaper.
+Acoustic cues:
+   5 -> 6   shoes -> and: 480 ms; rising pitch
+  11 -> 12  door, -> then: 510 ms; falling pitch
+  15 -> 16  down -> and: 500 ms; rising pitch
+
+Your annotation: He took off his shoes and put them by the door, | then he sat down | and read the newspaper.
+
+------------------------------------------------------------------------
+
+Case 90
+Transcript: I thought it was upstairs, no, downstairs, next to the room where we had lunch.
+Acoustic cues:
+   5 -> 6   upstairs, -> no,: 200 ms; falling pitch
+   6 -> 7   no, -> downstairs,: pause unknown; unknown pitch
+   7 -> 8   downstairs, -> next: 560 ms; flat pitch
+  11 -> 12  room -> where: 130 ms; rising pitch
+
+Your annotation: I thought it was upstairs, no, downstairs, | next to the room where we had lunch.
+
+------------------------------------------------------------------------
+
+Case 91
+Transcript: Since the delivery didn't arrive, we borrowed a ladder from the neighbor and finished the job ourselves.
+Acoustic cues:
+   5 -> 6   arrive, -> we: 680 ms; falling pitch
+  12 -> 13  neighbor -> and: 499 ms; falling pitch
+  16 -> 17  job -> ourselves.: 100 ms; flat pitch
+
+Your annotation: Since the delivery didn't arrive, | we borrowed a ladder from the neighbor and finished the job ourselves.
+
+------------------------------------------------------------------------
+
+Case 92
+Transcript: The weather looked good in the morning, it got cloudy around lunch, and by evening it was pouring.
+Acoustic cues:
+   7 -> 8   morning, -> it: 240 ms; rising pitch
+  12 -> 13  lunch, -> and: 610 ms; falling pitch
+  15 -> 16  evening -> it: 170 ms; flat pitch
+
+Your annotation: The weather looked good in the morning, | it got cloudy around lunch, | and by evening it was pouring.
+
+------------------------------------------------------------------------
+
+Case 93
+Transcript: A table for four near the window, if there's one available, otherwise anywhere quiet.
+Acoustic cues:
+   7 -> 8   window, -> if: 500 ms; rising pitch
+  11 -> 12  available, -> otherwise: 540 ms; falling pitch
+  13 -> 14  anywhere -> quiet.: pause unknown; flat pitch
+
+Your annotation: A table for four near the window, | if there's one available, | otherwise anywhere quiet.
+
+------------------------------------------------------------------------
+
+Case 94
+Transcript: I took the papers out of the drawer and sorted them by date and put them in separate piles.
+Acoustic cues:
+   8 -> 9   drawer -> and: 100 ms; falling pitch
+  13 -> 14  date -> and: 550 ms; unknown pitch
+  16 -> 17  them -> in: pause unknown; flat pitch
+
+Your annotation: I took the papers out of the drawer and sorted them by date | and put them in separate piles.
+
+------------------------------------------------------------------------
+
+Case 95
+Transcript: The woman said that the building was closed, but we could wait outside until the caretaker arrived.
+Acoustic cues:
+   3 -> 4   said -> that: 150 ms; flat pitch
+   8 -> 9   closed, -> but: 500 ms; falling pitch
+  13 -> 14  outside -> until: 500 ms; rising pitch
+
+Your annotation: The woman said that the building was closed, | but we could wait outside until the caretaker arrived.
+
+------------------------------------------------------------------------
+
+Case 96
+Transcript: I was, um, I was trying to find the right platform, and the sign kept changing.
+Acoustic cues:
+   2 -> 3   was, -> um,: 180 ms; unknown pitch
+   3 -> 4   um, -> I: 150 ms; flat pitch
+  11 -> 12  platform, -> and: 440 ms; falling pitch
+  14 -> 15  sign -> kept: pause unknown; unknown pitch
+
+Your annotation: I was, um, I was trying to find the right platform, | and the sign kept changing.
+
+------------------------------------------------------------------------
+
+Case 97
+Transcript: The last slice of cake, the piece with the chocolate on top, for my daughter.
+Acoustic cues:
+   5 -> 6   cake, -> the: 680 ms; rising pitch
+  12 -> 13  top, -> for: 490 ms; falling pitch
+  14 -> 15  my -> daughter.: 100 ms; flat pitch
+
+Your annotation: The last slice of cake, | the piece with the chocolate on top, for my daughter.
+
+------------------------------------------------------------------------
+
+Case 98
+Transcript: We stopped at the pharmacy and bought some tissues and went to the bus stop across the street.
+Acoustic cues:
+   5 -> 6   pharmacy -> and: 530 ms; flat pitch
+   9 -> 10  tissues -> and: 530 ms; rising pitch
+  15 -> 16  stop -> across: 150 ms; falling pitch
+
+Your annotation: We stopped at the pharmacy | and bought some tissues | and went to the bus stop across the street.
+
+------------------------------------------------------------------------
+
+Case 99
+Transcript: I told him to call me when he arrived, but he sent a message instead because his battery was low.
+Acoustic cues:
+   6 -> 7   me -> when: 500 ms; falling pitch
+   9 -> 10  arrived, -> but: 499 ms; rising pitch
+  15 -> 16  instead -> because: 160 ms; flat pitch
+
+Your annotation: I told him to call me when he arrived, | but he sent a message instead because his battery was low.
+
+------------------------------------------------------------------------
+
+Case 100
+Transcript: First we moved the boxes into the hallway, then we cleaned the floor, and after that we took a break.
+Acoustic cues:
+   8 -> 9   hallway, -> then: 650 ms; falling pitch
+  13 -> 14  floor, -> and: 500 ms; rising pitch
+  16 -> 17  that -> we: 120 ms; flat pitch
+
+Your annotation: First we moved the boxes into the hallway, | then we cleaned the floor, | and after that we took a break.
+
+------------------------------------------------------------------------

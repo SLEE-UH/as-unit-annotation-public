@@ -79,8 +79,9 @@ def test_as_unit_agent_uses_word_linked_acoustics_and_preserves_validation(monke
             "The speaker marks the second clause as a topic shift."
         )
         instructions = " ".join(agent.build_as_unit_instructions().lower().split())
-        assert "an independent clause or subclausal unit" in instructions
+        assert "an independent clause or a subclausal unit" in instructions
         assert "coordinate verb phrases normally remain within one as-unit" in instructions
+        assert "falling or rising intonation" in instructions
         assert "pause of at least 500 ms alone is not sufficient" in instructions
         assert "punctuation mark alone is not sufficient" in instructions
         assert "sentence boundaries do" in instructions
@@ -172,7 +173,7 @@ def test_strong_pause_and_falling_pitch_do_not_override_continuous_clause(monkey
         assert evidence["pause_duration_ms"] == 700
         assert evidence["pitch_direction"] == "falling"
         instructions = " ".join(agent.build_as_unit_instructions().lower().split())
-        assert "use syntax and linguistic structure" in instructions
+        assert "prioritize syntactic structure" in instructions
         assert "pause of at least 500 ms alone is not sufficient" in instructions
         assert "pitch change alone is not sufficient" in instructions
         return output(info, [transcript])
@@ -192,3 +193,22 @@ def test_shared_prompt_builder_keeps_rules_separate_from_examples():
     assert candidate.startswith(zero_shot)
     assert "Prompting examples:" in candidate
     assert example in candidate
+
+
+def test_annotation_uses_only_the_explicitly_supplied_prompt_examples(monkeypatch):
+    transcript = "We waited because the train was late."
+    request = agent.TextAnalysisRequest(transcript=transcript)
+    example = "Human-approved separate example text."
+    original_agent = agent.Agent
+    captured_instructions = []
+
+    def capture_agent(*args, **kwargs):
+        captured_instructions.append(kwargs["instructions"])
+        return original_agent(*args, **kwargs)
+
+    monkeypatch.setattr(agent, "Agent", capture_agent)
+    install_model(monkeypatch, lambda messages, info: output(info, [transcript]))
+
+    asyncio.run(agent.suggest_as_units(request, prompt_examples=(example,)))
+
+    assert captured_instructions == [agent.build_as_unit_instructions((example,))]
