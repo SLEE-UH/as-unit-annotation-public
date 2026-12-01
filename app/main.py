@@ -41,6 +41,7 @@ from app.retrieval import (
 from app.retrieval import (
     answer_question as answer_transcript_question,
 )
+from app.telemetry import configure_safe_telemetry
 from app.transcription import (
     AudioTooLongError,
     InvalidAudioError,
@@ -49,6 +50,7 @@ from app.transcription import (
 )
 
 app = FastAPI(title="Automatic AS-unit Annotation Application")
+configure_safe_telemetry()
 PAGE_FILE = Path(__file__).with_name("page.html")
 _AUDIO_PROCESSING_LOCK = Lock()
 

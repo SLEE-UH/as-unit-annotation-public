@@ -12,8 +12,9 @@ from itertools import pairwise
 from typing import Literal
 from uuid import UUID
 
-from openai import APIError, APITimeoutError, AsyncOpenAI
-from pydantic import BaseModel, Field, field_validator, model_validator
+import logfire
+from openai import APIError, APITimeoutError, AsyncOpenAI, RateLimitError
+from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 from pydantic_ai import Agent, ModelRetry
 from pydantic_ai.exceptions import (
     ModelAPIError,
@@ -132,21 +133,37 @@ class AnnotationUnavailable(Exception):
 class AnnotationFailed(Exception):
     """The provider could not complete annotation."""
 
+    def __init__(
+        self,
+        message: str = "Text analysis is temporarily unavailable.",
+        *,
+        category: Literal["rate_limit", "provider_error"] = "provider_error",
+    ):
+        super().__init__(message)
+        self.category = category
+
 
 class AnnotationTimedOut(Exception):
     """The total annotation deadline expired."""
+
+    category = "timeout"
 
 
 class AnnotationInvalid(Exception):
     """The model did not return valid segmentation within the retry budget."""
 
+    category = "output_validation"
+
 
 ANNOTATION_TIMEOUT = 30.0
 AS_UNIT_RULES = """Suggest provisional AS-unit boundaries for human review.
-An AS-unit is one utterance composed of an independent clause or subclausal
-unit and its related subordinate clauses. Include independent subclausal units
-typical of speech. Coordinate verb phrases normally remain within one AS-unit.
-Use syntax and linguistic structure to identify candidate units. The first
+Prioritize syntactic structure when identifying AS-unit boundaries. An AS-unit
+consists of an independent clause or a subclausal unit, together with any
+associated subordinate clause(s). Use prosodic evidence to resolve structural
+ambiguity in accordance with the AS-unit annotation guidelines. Do not insert
+boundaries solely because of long pauses or pitch changes. Include independent
+subclausal units typical of speech. Coordinate verb phrases normally remain
+within one AS-unit. The first
 phrase marked by falling or rising intonation followed by a pause of at least
 500 ms is separate when that phrase is also an AS-unit candidate by linguistic
 criteria. A pause of at least 500 ms alone is not sufficient; pitch change alone
@@ -261,16 +278,25 @@ async def configured_model() -> AsyncIterator[Model]:
         )
 
 
+@logfire.instrument(
+    span_name="as_unit_annotation", extract_args=False, record_return=False
+)
 async def suggest_as_units(
     request: TextAnalysisRequest | AsUnitAnalysisRequest,
+    *,
+    prompt_examples: tuple[str, ...] = (),
 ) -> TextAnalysisResponse:
     """Run a bounded structured suggestion with one shared validation retry."""
     payload, prosody_status = _annotation_payload(request)
     try:
         async with asyncio.timeout(ANNOTATION_TIMEOUT):
             async with configured_model() as model:
-                agent = Agent(model, output_type=SegmentSuggestion,
-                              instructions=build_as_unit_instructions(), retries=1)
+                agent = Agent(
+                    model,
+                    output_type=SegmentSuggestion,
+                    instructions=build_as_unit_instructions(prompt_examples),
+                    retries=1,
+                )
 
                 @agent.output_validator
                 def validate_segments(output: SegmentSuggestion) -> SegmentSuggestion:
@@ -296,10 +322,18 @@ async def suggest_as_units(
         raise AnnotationTimedOut("Text analysis timed out. Please try again.") from None
     except (UnexpectedModelBehavior, UsageLimitExceeded):
         raise AnnotationInvalid("The model could not return valid segmentation.") from None
-    except (ModelAPIError, APIError, UserError, RuntimeError, ValueError):
-        raise AnnotationFailed("Text analysis is temporarily unavailable.") from None
+    except ValidationError:
+        raise AnnotationInvalid("The model could not return valid segmentation.") from None
+    except (ModelAPIError, APIError, UserError, RuntimeError, ValueError) as error:
+        category: Literal["rate_limit", "provider_error"] = "rate_limit" if isinstance(error, RateLimitError) or getattr(
+            error, "status_code", None
+        ) == 429 else "provider_error"
+        raise AnnotationFailed(category=category) from None
 
 
+@logfire.instrument(
+    span_name="transcript_question_answer", extract_args=False, record_return=False
+)
 async def answer_from_passages(question: str, passages) -> GroundedAnswer:
     """Answer from retrieved chunks and validate every cited chunk identity."""
     if not passages:

@@ -6,7 +6,7 @@ Run with the environment's Playwright Python and Chromium installed.
 import json
 from pathlib import Path
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import expect, sync_playwright  # type: ignore[import-not-found]
 
 
 def check_audio_review():
