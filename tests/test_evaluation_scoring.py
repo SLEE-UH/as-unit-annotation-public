@@ -68,12 +68,13 @@ def test_within_word_offsets_are_rejected_instead_of_rounded():
         raise AssertionError("within-word boundary must be rejected")
 
 
-def test_versioned_artifacts_preserve_human_labels_and_prompt_example_separation():
-    from evals.data import audit_artifacts, load_cases, load_prompt_examples
+def test_versioned_artifacts_preserve_human_labels_and_prompt_example_separation(
+    synthetic_prompt_examples,
+):
+    from evals.data import audit_artifacts, load_cases
 
     cases = load_cases()
-    examples = load_prompt_examples()
-    audit = audit_artifacts(cases, examples)
+    audit = audit_artifacts(cases, synthetic_prompt_examples)
     assert len(cases) == 15
     assert sum(len(case.reference_internal_boundaries) for case in cases) == 5
     assert sum(len(case.reference_segments) for case in cases) == 20
@@ -86,10 +87,12 @@ def test_versioned_artifacts_preserve_human_labels_and_prompt_example_separation
     assert (overridden.pause_duration_ms, overridden.pitch_direction) == (600, "falling")
 
 
-def test_acoustic_compatibility_audit_reports_all_short_and_terminal_observations():
-    from evals.data import audit_artifacts, load_cases, load_prompt_examples
+def test_acoustic_compatibility_audit_reports_all_short_and_terminal_observations(
+    synthetic_prompt_examples,
+):
+    from evals.data import audit_artifacts, load_cases
 
-    audit = audit_artifacts(load_cases(), load_prompt_examples())
+    audit = audit_artifacts(load_cases(), synthetic_prompt_examples)
     assert len(audit.subminimum_pause_observations) == 14
     assert len(audit.terminal_observations) == 15
     assert audit.falling_short_pause_observations == ()
