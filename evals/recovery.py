@@ -169,17 +169,11 @@ def recover_remaining_failures(
             "candidate_three_shot", saved_prediction, saved_case_57["segments"]
         )
         saved_case_57_followup = artifacts.case_record("candidate_three_shot", judge_case_id)
-    if (
-        saved_case_57_followup is not None
-        and saved_case_57_followup.get("judge_status") == "pending"
-        and saved_case_57_followup.get("execution_status") == "success"
-        and isinstance(saved_case_57_followup.get("segments"), list)
-    ):
-        _run_followup_judge(
+    if _run_saved_followup_judge(
             case_by_id[judge_case_id],
-            saved_case_57_followup["segments"],
+            saved_case_57_followup,
             artifacts,
-        )
+    ):
         attempted_judge_ids.append(judge_case_id)
 
     result: dict[str, object] = {
@@ -235,6 +229,24 @@ def _run_followup_judge(
         ValueError,
     ):
         artifacts.record_judge("candidate_three_shot", case.case_id, status="failed_request", scores=None)
+
+
+def _run_saved_followup_judge(
+    case: EvaluationCase,
+    saved: dict[str, object] | None,
+    artifacts: EvaluationArtifacts,
+) -> bool:
+    if (
+        saved is None
+        or saved.get("judge_status") != "pending"
+        or saved.get("execution_status") != "success"
+    ):
+        return False
+    segments = saved.get("segments")
+    if not isinstance(segments, list):
+        return False
+    _run_followup_judge(case, segments, artifacts)
+    return True
 
 
 def failed_candidate_case_ids(results_file: Path) -> tuple[str, ...]:
