@@ -280,7 +280,9 @@ The original v2 comparison and two scoped three-shot recovery passes were run wi
 
 ### Comparison chart
 
-The table above reports the frozen v2 comparison. The fixed synthetic set and limitations below constrain interpretation.
+The figure summarizes pooled Boundary F1, exact segmentation accuracy, and exact transcript reconstruction from the frozen final merged v2 artifact. Both conditions used the same 100 synthetic cases. The fixed synthetic set and limitations below constrain interpretation.
+
+![Frozen v2 zero-shot versus three-shot comparison for pooled boundary F1, exact segmentation, and transcript reconstruction.](assets/zero-shot-three-shot-comparison-v2.png)
 
 ## Logfire evaluation evidence
 
