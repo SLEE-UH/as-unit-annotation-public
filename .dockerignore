@@ -27,6 +27,8 @@ htmlcov/
 .ssh/
 *.pem
 *.key
+.sesskey
+gha-creds-*.json
 
 # Tests, evaluation inputs, checkpoints, and local-only materials
 tests/
