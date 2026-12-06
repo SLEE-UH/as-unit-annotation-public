@@ -1,5 +1,6 @@
 """FastAPI routes for text analysis, transient audio processing, and saved reviews."""
 
+import os
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from threading import Lock
@@ -49,7 +50,21 @@ from app.transcription import (
     process_mp3,
 )
 
-app = FastAPI(title="Automatic AS-unit Annotation Application")
+
+def _api_docs_options(environment: str | None = None) -> dict[str, str | None]:
+    """Return FastAPI docs routes enabled locally and disabled in production."""
+    runtime_environment = (
+        environment if environment is not None else os.environ.get("APP_ENV", "development")
+    )
+    production = runtime_environment == "production"
+    return {
+        "docs_url": None if production else "/docs",
+        "redoc_url": None if production else "/redoc",
+        "openapi_url": None if production else "/openapi.json",
+    }
+
+
+app = FastAPI(title="Automatic AS-unit Annotation Application", **_api_docs_options())
 configure_safe_telemetry()
 PAGE_FILE = Path(__file__).with_name("page.html")
 _AUDIO_PROCESSING_LOCK = Lock()
