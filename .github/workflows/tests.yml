@@ -18,7 +18,8 @@ jobs:
       - run: docker build --tag as-unit-annotation:ci .
 
   deploy:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUD_RUN_DEPLOY_ENABLED == 'true' }}
+    # Deployment is handled by the instructor-approved Cloud Build trigger.
+    if: ${{ false }}
     needs: tests
     runs-on: ubuntu-latest
     environment: production
