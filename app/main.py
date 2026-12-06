@@ -51,20 +51,21 @@ from app.transcription import (
 )
 
 
-def _api_docs_options(environment: str | None = None) -> dict[str, str | None]:
-    """Return FastAPI docs routes enabled locally and disabled in production."""
+def _is_production(environment: str | None = None) -> bool:
+    """Return whether the app should use production-only route settings."""
     runtime_environment = (
         environment if environment is not None else os.environ.get("APP_ENV", "development")
     )
-    production = runtime_environment == "production"
-    return {
-        "docs_url": None if production else "/docs",
-        "redoc_url": None if production else "/redoc",
-        "openapi_url": None if production else "/openapi.json",
-    }
+    return runtime_environment == "production"
 
 
-app = FastAPI(title="Automatic AS-unit Annotation Application", **_api_docs_options())
+_production = _is_production()
+app = FastAPI(
+    title="Automatic AS-unit Annotation Application",
+    docs_url=None if _production else "/docs",
+    redoc_url=None if _production else "/redoc",
+    openapi_url=None if _production else "/openapi.json",
+)
 configure_safe_telemetry()
 PAGE_FILE = Path(__file__).with_name("page.html")
 _AUDIO_PROCESSING_LOCK = Lock()
