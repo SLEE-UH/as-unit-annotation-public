@@ -5,6 +5,10 @@ steps:
       - --tag
       - ${_AR_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/${_CLOUD_RUN_SERVICE}:$COMMIT_SHA
       - .
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_AR_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/${_CLOUD_RUN_SERVICE}:$COMMIT_SHA
   - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
     entrypoint: gcloud
     args:
@@ -21,12 +25,9 @@ steps:
       - --concurrency=1
       - --cpu=1
       - --memory=4Gi
-      - --no-allow-unauthenticated
       - --set-env-vars=APP_ENV=production,LLM_API_GATEWAY=${_COURSE_GATEWAY_URL},LLM_MODEL=gpt-6-luna,EMBEDDING_API_GATEWAY=${_COURSE_GATEWAY_URL},EMBEDDING_MODEL=text-embedding-3-small,LOGFIRE_SEND_TO_CLOUD=false
       - --set-secrets=LLM_API_TOKEN=${_COURSE_GATEWAY_SECRET_NAME}:latest,EMBEDDING_API_TOKEN=${_COURSE_GATEWAY_SECRET_NAME}:latest,DATABASE_URL=${_NEON_RUNTIME_DATABASE_SECRET_NAME}:latest
       - --quiet
-images:
-  - ${_AR_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/${_CLOUD_RUN_SERVICE}:$COMMIT_SHA
 options:
   logging: CLOUD_LOGGING_ONLY
 timeout: 1800s

@@ -1,6 +1,6 @@
 # Cloud Run deployment preparation
 
-The deployment uses the instructor's Cloud Build approach. A Cloud Build trigger watches the repository's `main` branch, builds the committed Dockerfile using `cloudbuild.yaml`, publishes to Artifact Registry, then deploys that image to Cloud Run. No Cloud Build trigger or other cloud resource has been created by this change. The GitHub Actions deployment job remains explicitly disabled; GitHub Actions CI is unchanged.
+The deployment uses the instructor's Cloud Build approach. A Cloud Build trigger watches the repository's `main` branch, builds the committed Dockerfile using `cloudbuild.yaml`, explicitly pushes the commit-tagged image to Artifact Registry, then deploys that same tag to Cloud Run. No Cloud Build trigger or other cloud resource has been created by this change. The GitHub Actions deployment job remains explicitly disabled; GitHub Actions CI is unchanged.
 
 ## Runtime configuration
 
@@ -8,7 +8,7 @@ The deployment uses the instructor's Cloud Build approach. A Cloud Build trigger
 - Create a separate course Gateway app key for this deployment. Restrict its model allowlist to `gpt-6-luna` for LLM requests and `text-embedding-3-small` for embeddings. Set its spending cap to **$5** and its rate limit to **20 requests per minute**. Store this key as one Secret Manager secret and bind it to both `LLM_API_TOKEN` and `EMBEDDING_API_TOKEN`; do not put it in Cloud Build substitutions or logs.
 - Both gateway variables use the existing course Gateway URL. The selected embedding model has been locally verified to return 1,536 dimensions, matching the Neon `vector(1536)` schema.
 - The service uses 1 vCPU, 4 GiB memory, minimum instances 0, maximum instances 1, and request concurrency 1. This supports the sequential CPU Whisper/librosa workload. `APP_ENV=production` disables `/docs`, `/redoc`, and `/openapi.json`; local development defaults to interactive docs enabled.
-- The service remains IAM-authenticated; the build config does not enable unauthenticated invocation. The app has no per-user transcript authorization and is for synthetic or nonsensitive demonstration data only.
+- The Cloud Run command does not set or change invocation IAM policy, so automatic redeployments preserve the service's existing public/private access setting. The command does not grant public access. A new Cloud Run service is private by default; verify its IAM policy before first use. The app has no per-user transcript authorization and is for synthetic or nonsensitive demonstration data only.
 - Cloud Logfire export stays off (`LOGFIRE_SEND_TO_CLOUD=false`) unless separately configured.
 
 ## Setup before enabling a Cloud Build trigger
