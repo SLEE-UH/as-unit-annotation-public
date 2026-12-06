@@ -1,57 +1,88 @@
 # Cloud Run deployment preparation
 
-This repository prepares a gated deployment; it does not create Google Cloud resources or deploy the service. The `deploy` job in `.github/workflows/tests.yml` runs only after the CI job succeeds on `main`, only when the repository variable `CLOUD_RUN_DEPLOY_ENABLED` is `true`, and only after any approval configured on the GitHub `production` environment. The flag is unset by default. The job builds and pushes the image on a GitHub-hosted runner, so it does not use Cloud Build.
+The deployment uses the instructor's Cloud Build approach. A Cloud Build trigger watches the repository's `main` branch, builds the committed Dockerfile using `cloudbuild.yaml`, publishes to Artifact Registry, then deploys that image to Cloud Run. No Cloud Build trigger or other cloud resource has been created by this change. The GitHub Actions deployment job remains explicitly disabled; GitHub Actions CI is unchanged.
 
 ## Runtime configuration
 
-The deployment uses the existing Neon database and course LLM Gateway:
+- Cloud Run uses the existing Neon database through `DATABASE_URL`, supplied from a Secret Manager secret containing only the restricted runtime-role connection string. Do not bind `DATABASE_MIGRATION_URL`.
+- Create a separate course Gateway app key for this deployment. Restrict its model allowlist to `gpt-6-luna` for LLM requests and `text-embedding-3-small` for embeddings. Set its spending cap to **$5** and its rate limit to **20 requests per minute**. Store this key as one Secret Manager secret and bind it to both `LLM_API_TOKEN` and `EMBEDDING_API_TOKEN`; do not put it in Cloud Build substitutions or logs.
+- Both gateway variables use the existing course Gateway URL. The selected embedding model has been locally verified to return 1,536 dimensions, matching the Neon `vector(1536)` schema.
+- The service uses 1 vCPU, 4 GiB memory, minimum instances 0, maximum instances 1, and request concurrency 1. This supports the sequential CPU Whisper/librosa workload. `APP_ENV=production` disables `/docs`, `/redoc`, and `/openapi.json`; local development defaults to interactive docs enabled.
+- The service remains IAM-authenticated; the build config does not enable unauthenticated invocation. The app has no per-user transcript authorization and is for synthetic or nonsensitive demonstration data only.
+- Cloud Logfire export stays off (`LOGFIRE_SEND_TO_CLOUD=false`) unless separately configured.
 
-- `DATABASE_URL` is a Secret Manager reference to the existing Neon connection string for the restricted runtime role.
-- `LLM_API_TOKEN` and `EMBEDDING_API_TOKEN` reference the same Secret Manager secret containing the existing course gateway credential. No separate OpenAI account or key is needed.
-- `LLM_API_GATEWAY` and `EMBEDDING_API_GATEWAY` use the same course gateway URL. `LLM_MODEL` is supplied as a repository variable; `EMBEDDING_MODEL` is `text-embedding-3-small`, confirmed by the local Docker check to return 1,536 dimensions.
-- Cloud Logfire export is off in this minimal deployment (`LOGFIRE_SEND_TO_CLOUD=false`). The app does not need a Logfire secret to serve requests. If cloud app tracing is enabled later, store its token in Secret Manager and opt in deliberately.
+## Setup before enabling a Cloud Build trigger
 
-The Cloud Run deployment settings are minimum practical resources for this application: 1 vCPU, 4 GiB memory, minimum instances 0, maximum instances 1, and request concurrency 1. The memory setting matches the project's 4 GB sequential audio-processing requirement. Cloud Run keeps the service at zero instances when idle.
+Do not create the following resources or enable billing until deployment is approved. Keep secret values out of Git, substitutions, command history, and build logs.
 
-The deployment does not grant public invocation. Cloud Run remains IAM-authenticated unless a project administrator separately chooses to allow unauthenticated access. The app is intended for synthetic or nonsensitive demonstration data and has no account-level transcript authorization.
+1. Select a Google Cloud project and region. Enable Cloud Build, Cloud Run, Artifact Registry, Secret Manager, and Cloud Logging APIs. Create or select a Docker Artifact Registry repository in the same region as Cloud Run.
+2. Create a dedicated Cloud Run runtime service account. Grant it Secret Manager Secret Accessor only on the course Gateway app-key secret and Neon runtime URL secret.
+3. Configure a dedicated Cloud Build trigger service account. Grant it Cloud Run Developer for the service/project, Artifact Registry Writer on only the target repository, and Service Account User on the runtime service account. Grant Service Usage Consumer only if required for deployment. Do not grant this build identity database credentials or database privileges.
+4. Create the two Secret Manager secrets and add their values using the approved secure console flow: the new restricted course Gateway app key and the existing Neon restricted runtime connection string. Do not make a copy of the migration-role URL.
+5. Connect the source repository to Cloud Build and create a trigger for `main` using `cloudbuild.yaml`. Set these nonsecret user substitutions on the trigger:
 
-## Required setup before enabling deployment
+   - `_CLOUD_RUN_REGION`
+   - `_AR_LOCATION`
+   - `_AR_REPOSITORY`
+   - `_CLOUD_RUN_SERVICE`
+   - `_CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT`
+   - `_COURSE_GATEWAY_URL`
+   - `_COURSE_GATEWAY_SECRET_NAME`
+   - `_NEON_RUNTIME_DATABASE_SECRET_NAME`
 
-These are manual prerequisites. Do not paste secret values into GitHub variables, workflow files, commands that are recorded in shell history, or build logs.
+   Set the trigger to use the dedicated Cloud Build service account. A successful build from `main` will publish and deploy the same commit SHA image.
+6. Verify the Neon runtime role has only the documented table grants in [live-verification.md](live-verification.md). The code uses no sequences or updates. The schema owner/migration role alone runs migrations and DDL.
 
-1. Review and merge the pull request only when deployment is approved. Confirm a Google Cloud project and billing account, select a region, and enable only the required APIs: Cloud Run, Artifact Registry, Secret Manager, IAM Credentials, and Security Token Service.
-2. Create or select an Artifact Registry Docker repository in the selected region. Use the same region for Cloud Run and Artifact Registry to avoid cross-region image transfer charges.
-3. Configure GitHub Workload Identity Federation for this repository, restricted to the `main` branch. Do not create or store a service-account key. Use a dedicated deployment service account and grant only the permissions needed to deploy and publish: Cloud Run Developer on the project, Artifact Registry Writer on the one image repository, Service Account User on the runtime service account, and Service Usage Consumer on the project if required by the deploy commands. Bind the GitHub WIF principal to the deployment service account with Workload Identity User.
-4. Create or select a dedicated Cloud Run runtime service account. Grant it Secret Manager Secret Accessor on only the course gateway credential secret and Neon runtime URL secret. Do not grant the runtime account deployment, schema, extension, or database migration privileges.
-5. Store the existing course API key in one Secret Manager secret and the existing restricted-role Neon connection string in another. The workflow maps the course secret to both token environment variables. Do not put `DATABASE_MIGRATION_URL` in Cloud Run.
-6. Verify the Neon runtime role has only the grants required by [live-verification.md](live-verification.md): schema usage; select/insert on transcript, timing, cue, and annotation tables; select/insert/delete on transcript chunks. The migration role alone applies numbered DDL migrations. The documented grants match the current runtime's SQL operations; live role grants still need to be checked in Neon.
-7. Add these nonsecret GitHub repository variables:
+## Neon permissions: documented grants and live verification
 
-   - `GCP_PROJECT_ID`
-   - `GCP_REGION`
-   - `ARTIFACT_REGISTRY_LOCATION`
-   - `ARTIFACT_REGISTRY_REPOSITORY`
-   - `CLOUD_RUN_SERVICE`
-   - `CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT`
-   - `GCP_WORKLOAD_IDENTITY_PROVIDER`
-   - `GCP_DEPLOY_SERVICE_ACCOUNT`
-   - `COURSE_GATEWAY_URL`
-   - `LLM_MODEL`
-   - `COURSE_GATEWAY_SECRET_NAME`
-   - `NEON_RUNTIME_DATABASE_SECRET_NAME`
+The grants in `live-verification.md` satisfy the permissions required by the current SQL: schema `USAGE`; `SELECT, INSERT` on `transcripts`, `word_timestamps`, `prosodic_cues`, and `as_unit_annotations`; and `SELECT, INSERT, DELETE` on `transcript_chunks`. The runtime code generates UUIDs, performs no `UPDATE`, and performs no DDL. This is the intended least-privilege table access.
 
-8. Create the GitHub `production` environment and require a reviewer before its deployment job can run. Keep `CLOUD_RUN_DEPLOY_ENABLED` unset until the project, IAM, secrets, repository, and environment protections have all been reviewed. Setting it to `true` allows a successful CI run on `main` to request deployment; the production reviewer still approves each deployment.
-9. After approval, enable the flag. The next push to `main` that passes CI will request deployment, subject to the production environment reviewer. Confirm the revision, Secret Manager references, instance limits, and restricted Neon role before using the service.
+The repository cannot confirm the live Neon role's effective permissions. In Neon SQL Editor, as an administrator, substitute the actual runtime role name below and check that it is not a superuser, role creator, database creator, replication role, or RLS bypass role; check for unexpected memberships, object ownership, and additional grants. `has_*_privilege` returns effective access including inherited roles:
+
+```sql
+SELECT rolname, rolsuper, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls
+FROM pg_roles
+WHERE rolname = 'as_unit_runtime';
+
+SELECT parent.rolname AS inherited_role
+FROM pg_auth_members AS membership
+JOIN pg_roles AS child ON child.oid = membership.member
+JOIN pg_roles AS parent ON parent.oid = membership.roleid
+WHERE child.rolname = 'as_unit_runtime';
+
+SELECT
+  has_schema_privilege('as_unit_runtime', 'public', 'USAGE') AS schema_usage,
+  has_schema_privilege('as_unit_runtime', 'public', 'CREATE') AS schema_create,
+  has_database_privilege('as_unit_runtime', current_database(), 'CREATE') AS database_create,
+  has_table_privilege('as_unit_runtime', 'transcripts', 'SELECT') AS transcript_select,
+  has_table_privilege('as_unit_runtime', 'transcripts', 'INSERT') AS transcript_insert,
+  has_table_privilege('as_unit_runtime', 'transcripts', 'UPDATE') AS transcript_update,
+  has_table_privilege('as_unit_runtime', 'transcript_chunks', 'DELETE') AS chunks_delete,
+  has_table_privilege('as_unit_runtime', 'transcript_chunks', 'TRUNCATE') AS chunks_truncate;
+
+SELECT datname, pg_get_userbyid(datdba) AS database_owner
+FROM pg_database
+WHERE datname = current_database();
+
+SELECT relation.relname, pg_get_userbyid(relation.relowner) AS table_owner
+FROM pg_class AS relation
+JOIN pg_namespace AS namespace ON namespace.oid = relation.relnamespace
+WHERE namespace.nspname = 'public'
+  AND relation.relname IN (
+    'transcripts', 'word_timestamps', 'prosodic_cues',
+    'as_unit_annotations', 'transcript_chunks'
+  );
+```
+
+Repeat the table-privilege check for all five application tables, verifying required access and absence of `UPDATE`, `TRUNCATE`, `REFERENCES`, and `TRIGGER` unless separately justified. Check that the runtime role owns neither the database nor application tables and has no unexpected default privileges. A database administrator must run these checks; do not send role passwords or connection strings in reports.
 
 ## Potential charges
 
-Exact totals depend on region, request duration, existing billing-account free-tier consumption, image size, traffic, and network destinations. No Google Cloud resource or API was created or enabled while preparing this configuration.
+- **Cloud Build:** the default `e2-standard-2` pool includes 2,500 build-minutes per billing account per month; additional build time is $0.006/minute. Build network egress may also cost money. [Cloud Build pricing](https://cloud.google.com/build/pricing)
+- **Cloud Run:** request-based CPU, memory, and requests can be billed, along with egress. In `us-central1`, the monthly request-based free tier is 180,000 vCPU-seconds, 360,000 GiB-seconds, and 2 million requests. At 4 GiB, the memory allowance covers 25 full-instance hours if unused elsewhere. Rates and allowances depend on region and account usage. Minimum instances 0 avoids idle-instance compute charges; maximum 1 is not a hard spending cap. [Cloud Run pricing](https://cloud.google.com/run/pricing)
+- **Artifact Registry:** the first 0.5 GiB per billing account is free; additional storage is about $0.10/GiB-month. Retained image versions and data transfer can add cost. [Artifact Registry pricing](https://cloud.google.com/artifact-registry/pricing)
+- **Secret Manager:** six active versions and 10,000 accesses per billing account each month are free; beyond that, active versions and accesses are charged. [Secret Manager pricing](https://cloud.google.com/secret-manager/pricing)
+- **Cloud Logging:** ingestion beyond the free monthly allowance and extended retention may be charged. The course Gateway's $5 cap bounds its configured app-key spend if the provider enforces it as a hard cap; confirm the setting in its admin interface.
+- **Neon and GitHub:** charges, if any, follow the existing Neon plan and GitHub/Cloud Build source connection terms. No separate OpenAI account or payment is required.
 
-- **Cloud Run:** request-based CPU and memory time, request count, and outbound internet data transfer can be billed. At 1 vCPU and 4 GiB, the `us-central1` free tier currently covers 180,000 vCPU-seconds, 360,000 GiB-seconds, and 2 million requests per billing account each month. The 4 GiB memory allotment is equivalent to 90,000 full-instance seconds (25 hours) before that free allowance is used up. After the free tier, the current `us-central1` rates are $0.000024 per active vCPU-second, $0.0000025 per active GiB-second, and $0.40 per million requests. Other regions differ. Minimum instances 0 avoids idle-instance compute charges; maximum instances 1 limits normal scaling but is not an absolute spend cap.
-- **Artifact Registry:** image storage is free for the first 0.5 GiB per billing account; additional storage is currently about $0.10/GiB-month. Images retained for multiple revisions accumulate. Cross-region or internet image transfers may add charges. Keep the repository co-located with Cloud Run and remove stale images according to a reviewed retention policy.
-- **Cloud Build:** this workflow does not use Cloud Build, so it should not incur Cloud Build build-minute charges. If builds are moved to Cloud Build later, the current default-pool `e2-standard-2` tier includes 2,500 build-minutes per billing account monthly, then lists $0.006 per minute; other machine types and network egress may cost more.
-- **Secret Manager:** six active secret versions and 10,000 access operations per billing account per month are currently free. Beyond that, active versions cost $0.06 per version/location-month and access costs $0.03 per 10,000 operations. Reusing one course-key secret for both APIs avoids storing duplicate key material.
-- **Cloud Logging:** the first 50 GiB of log ingestion per project per month is currently free; additional standard logs are $0.50/GiB. Retaining logs past the default 30 days can add $0.01/GiB-month.
-- **Other costs:** Cloud Run egress to the external course gateway and Neon may be billed by Google Cloud. The external course gateway may use its existing course allocation or limits; this setup does not create an OpenAI account or key. GitHub-hosted runner usage is subject to the repository's GitHub Actions allowance and billing policy.
-
-Google Cloud prices and free allowances can change. Check the selected region and current account usage in the [Cloud Run pricing page](https://cloud.google.com/run/pricing), [Artifact Registry pricing](https://cloud.google.com/artifact-registry/pricing), [Cloud Build pricing](https://cloud.google.com/build/pricing), [Secret Manager pricing](https://cloud.google.com/secret-manager/pricing), and [Cloud Logging pricing](https://cloud.google.com/logging#pricing) before enabling billing or deployment. Budget alerts are notifications, not hard spending caps; configure a spend cap where supported and monitor the service-level instance limit.
+Check current pricing for the selected region and billing account before enabling the trigger. No cloud resources, APIs, builds, or deployments were created or run as part of this preparation.
