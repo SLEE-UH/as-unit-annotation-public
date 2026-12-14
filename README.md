@@ -5,7 +5,7 @@
 
 ## Recorded Demo
 
-[Watch the three-minute workflow demonstration](***REMOVED***)
+[Watch the three-minute workflow demonstration](https://drive.google.com/file/d/1qmeW1usZD2HFcPgWwFxmLt79Wsusezrx/view?usp=sharing)
 
 ## Application Architecture
 
