@@ -1,0 +1,56 @@
+[
+    {
+        "condition":  "baseline_zero_shot",
+        "aggregate_metrics":  {
+                                  "boundary_precision":  0.7755102040816326,
+                                  "boundary_recall":  0.3958333333333333,
+                                  "case_count":  100,
+                                  "exact_segmentation_accuracy":  0.42,
+                                  "exact_segmentation_count":  42,
+                                  "exact_transcript_reconstruction_count":  100,
+                                  "exact_transcript_reconstruction_rate":  1.0,
+                                  "failed_request_count":  0,
+                                  "false_negative":  58,
+                                  "false_positive":  11,
+                                  "invalid_output_count":  0,
+                                  "pooled_boundary_f1":  0.5241379310344828,
+                                  "true_positive":  38
+                              },
+        "judge_completed_count":  100,
+        "judge_mean_scores":  {
+                                  "acoustic_compatibility":  1.8,
+                                  "linguistic_correctness":  1.91,
+                                  "no_invented_evidence":  2.0,
+                                  "principle_application":  1.68,
+                                  "total_score":  9.39,
+                                  "transcript_preservation":  2.0
+                              }
+    },
+    {
+        "condition":  "candidate_three_shot",
+        "aggregate_metrics":  {
+                                  "boundary_precision":  0.8571428571428571,
+                                  "boundary_recall":  0.4375,
+                                  "case_count":  100,
+                                  "exact_segmentation_accuracy":  0.45,
+                                  "exact_segmentation_count":  45,
+                                  "exact_transcript_reconstruction_count":  98,
+                                  "exact_transcript_reconstruction_rate":  0.98,
+                                  "failed_request_count":  2,
+                                  "false_negative":  54,
+                                  "false_positive":  7,
+                                  "invalid_output_count":  0,
+                                  "pooled_boundary_f1":  0.5793103448275863,
+                                  "true_positive":  42
+                              },
+        "judge_completed_count":  98,
+        "judge_mean_scores":  {
+                                  "acoustic_compatibility":  1.7244897959183674,
+                                  "linguistic_correctness":  1.8673469387755102,
+                                  "no_invented_evidence":  2.0,
+                                  "principle_application":  1.6428571428571428,
+                                  "total_score":  9.23469387755102,
+                                  "transcript_preservation":  2.0
+                              }
+    }
+]

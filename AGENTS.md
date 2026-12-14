@@ -23,6 +23,14 @@ This project is an Automatic AS-unit Annotation Application for linguists and sp
 - Treat `docs/proposal.md` as the authoritative specification. Keep its appropriate existing sections aligned with approved design decisions; do not append dated change logs.
 - Identify conflicts between the proposal, approved design, code, and instructions before building; resolve scope with the user before dependent implementation.
 
+## Deployment
+
+- Google Cloud project: `ics603-as-unit-annotation`; Cloud Run region: `us-central1`; service: `as-unit-annotation`.
+- Deployment uses the existing Google Console-managed Cloud Build trigger with inline YAML. See [docs/deployment.md](docs/deployment.md); do not assume `cloudbuild.yaml` edits update the Console trigger.
+- Before any cloud command, confirm the active project and intended service. Do not create resources, enable APIs or billing, run builds/deployments, or change IAM, secrets, or spending limits without explicit user authorization.
+- Never retrieve, print, copy, or log secret values. Use Secret Manager references. Keep the existing Cloud Run public/private access policy on redeployments; do not grant public access or add unauthenticated-invocation flags without separate approval. Verify the first deployment is private before any authorized access-policy change.
+- Preserve restricted Neon runtime permissions. Never bind or use the migration-role connection string in Cloud Run.
+
 ## Superpowers
 
 - Superpowers v7.0.1 is installed in `.agents/skills/`; provenance and license are recorded there. Load `using-superpowers` when starting work, then relevant workflow skills.

@@ -49,20 +49,31 @@ The authoritative acceptance criteria and their automated test links are recorde
 
 These automated results are distinct from live browser verification against the local application and Neon. The transcript, Q&A, abstention, upload, suggestions, persistence, and refresh checks listed below were manually reported as completed; no live browser correction-save/reopen or invalid-correction preservation result is recorded until that specific flow is run. Executing `.venv\\Scripts\\python.exe tests\\browser_text_review.py` failed before starting because Playwright is not installed in `.venv`. Dependencies were not installed.
 
-### Completed live verification
+Automated full-suite verification on 2026-11-29: `.venv\Scripts\ruff.exe check` passed, `.venv\Scripts\mypy.exe` passed, and `.venv\Scripts\pytest.exe` passed all 108 tests. Pytest reported one cache-write permission warning. Automated model/database tests use synthetic data and mocks and make no live provider requests.
+
+### Previously completed live verification (user-reported)
 
 - Selected LLM: `gpt-6-luna`. Selected embedding model: `text-embedding-3-small`. The embedding model returned vectors accepted by the existing 1,536-dimensional schema during live indexing.
 - Saved a synthetic transcript, asked a supported question, and received the answer `The kite landed beside a blue bench.` The returned source matched the saved transcript ID, offsets, and excerpt.
 - The live insufficient-evidence check against the existing synthetic transcript already passed during PR #7 verification: the application returned its abstention with no citations. This result was preserved; no additional live request was made for Task 5.
 - The HTTP 400 root cause was that `gpt-6-luna` does not support function tools with `reasoning_effort` through `/v1/chat/completions`. The compatibility fix constructs Pydantic AI's OpenAI Responses model and sets `openai_reasoning_effort="none"`, retaining structured function-tool output and validation.
-- Q&A and AS-unit annotation both call the shared `configured_model()` factory. Focused mocked regression coverage exercises AS-unit structured output, exact reconstruction, and the bounded validation retry. This confirms the AS-unit agent uses the same Responses configuration in code; no live AS-unit request has been made.
-- Local verification on 2026-11-29: `.venv\\Scripts\\ruff.exe check` passed, `.venv\\Scripts\\mypy.exe` passed, and `.venv\\Scripts\\pytest.exe` passed all 108 tests. Pytest reported one cache-write permission warning. Automated model/database tests use synthetic data and mocks and make no live provider requests.
+- Q&A and AS-unit annotation both call the shared `configured_model()` factory. Focused mocked regression coverage exercises AS-unit structured output, exact reconstruction, and the bounded validation retry. Production request results are recorded below.
+
+### User-confirmed production verification (2026-12-13)
+
+These are manual observations confirmed by the user; no live requests were made while documenting them:
+
+- Cloud Run redeployment succeeded with `LOGFIRE_SEND_TO_CLOUD=true`; Secret Manager secret `logfire-token` supplies `LOGFIRE_TOKEN`.
+- Logfire received successful production requests: transcription (`POST /transcribe`, 200), AS-unit annotation (`POST /suggest-as-units`, 200), transcript saving (`POST /transcripts`, 201), and transcript Q&A (`POST /transcripts/{id}/questions`, 200).
+- Saved transcripts and annotations reopened successfully.
+- Production `/docs`, `/redoc`, and `/openapi.json` each returned 404.
+- Cloud Run maximum instances remains 1.
+- Course Gateway app `as-unit-annotation-cloud-run` has a $5 spending cap, a 20 requests/minute limit, and an allowlist containing `gpt-6-luna` and `text-embedding-3-small`.
 
 ### Pending live verification
 
 - Run and verify the explicit migration command with `DATABASE_MIGRATION_URL` in the setup environment.
-- Verify the AS-unit structured-output call against the live gateway with synthetic transcript, timings, and cues.
 - Verify safe behavior during a live database outage, missing provider configuration, and provider timeout.
-- Verify the deployed Cloud Run service's Secret Manager bindings and request handling. The completed Q&A checks used the local application environment.
+- Verify the effective Neon runtime-role permissions in the live database; repository grant statements alone do not establish inherited privileges or role ownership.
 
 Live-check credentials are read from the environment only and are not written to files or logs. No participant data or private transcript is used. Automated tests remain synthetic and mocked and make no live model requests.
