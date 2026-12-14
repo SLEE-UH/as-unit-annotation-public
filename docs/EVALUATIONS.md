@@ -293,3 +293,22 @@ Cloud receipt was visually verified in the intended Logfire project for the orig
 ## Interpretation and limitations
 
 The v2 set contains 100 synthetic cases and 96 gold internal boundaries (the v1 subset contains 15 cases and 5 gold boundaries). A small number of prediction errors may substantially affect pooled Boundary F1. The results describe this fixed synthetic prompt comparison only. They will not establish performance on human speech, Whisper transcription quality, or acoustic extraction quality. The lack of a falling-pitch/short-pause case limits coverage of that cue combination. Source-reproduction clearance for the three public prompt examples remains unresolved until reviewed.
+
+## Synthetic input realism
+
+The synthetic cases include everyday English utterances, subordinate
+clauses, coordinated verb phrases, and varying pause and pitch conditions.
+Human reference annotations provide the expected AS-unit boundaries.
+The acoustic compatibility review checked whether the supplied cues
+could be represented by the application's production input format.
+
+These checks support task relevance and input compatibility, but do
+not establish representativeness of naturally occurring speech.
+No actual participant recordings were used in this evaluation.
+
+
+The 100 cases include 20 cases with no internal boundary,
+64 with one boundary, and 16 with two boundaries,
+providing 96 human-reference internal boundaries.
+
+[Machine-readable evaluation summary](evaluation-summary.json)
