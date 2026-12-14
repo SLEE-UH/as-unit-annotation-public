@@ -1,37 +1,42 @@
 # Cloud Run deployment preparation
 
-The deployment uses the instructor's Cloud Build approach. A Cloud Build trigger watches the repository's `main` branch, builds the committed Dockerfile using `cloudbuild.yaml`, explicitly pushes the commit-tagged image to Artifact Registry, then deploys that same tag to Cloud Run. No Cloud Build trigger or other cloud resource has been created by this change. The GitHub Actions deployment job remains explicitly disabled; GitHub Actions CI is unchanged.
+The application is deployed by the existing Google Console-managed Cloud Build trigger in project `ics603-as-unit-annotation`. The trigger watches `main` and uses inline YAML stored in Cloud Build Console to build and push the commit-tagged image, then deploy that same tag to Cloud Run. Its target service is `as-unit-annotation` in `us-central1`. The Console's inline YAML is authoritative; changing the checked-in `cloudbuild.yaml` alone does not update the active trigger. Do not create a duplicate trigger. The GitHub Actions deployment job remains explicitly disabled; GitHub Actions CI is unchanged.
 
 ## Runtime configuration
 
 - Cloud Run uses the existing Neon database through `DATABASE_URL`, supplied from a Secret Manager secret containing only the restricted runtime-role connection string. Do not bind `DATABASE_MIGRATION_URL`.
-- Create a separate course Gateway app key for this deployment. Restrict its model allowlist to `gpt-6-luna` for LLM requests and `text-embedding-3-small` for embeddings. Set its spending cap to **$5** and its rate limit to **20 requests per minute**. Store this key as one Secret Manager secret and bind it to both `LLM_API_TOKEN` and `EMBEDDING_API_TOKEN`; do not put it in Cloud Build substitutions or logs.
+- The course Gateway app `as-unit-annotation-cloud-run` uses an app key restricted to `gpt-6-luna` for LLM requests and `text-embedding-3-small` for embeddings, with a **$5 spending cap** and a **20 requests per minute** limit. The key is supplied through Secret Manager to both `LLM_API_TOKEN` and `EMBEDDING_API_TOKEN`; never put its value in Cloud Build substitutions or logs.
 - Both gateway variables use the existing course Gateway URL. The selected embedding model has been locally verified to return 1,536 dimensions, matching the Neon `vector(1536)` schema.
 - The service uses 1 vCPU, 4 GiB memory, minimum instances 0, maximum instances 1, and request concurrency 1. This supports the sequential CPU Whisper/librosa workload. `APP_ENV=production` disables `/docs`, `/redoc`, and `/openapi.json`; local development defaults to interactive docs enabled.
 - The Cloud Run command does not set or change invocation IAM policy, so automatic redeployments preserve the service's existing public/private access setting. The command does not grant public access. A new Cloud Run service is private by default; verify its IAM policy before first use. The app has no per-user transcript authorization and is for synthetic or nonsensitive demonstration data only.
-- Cloud Logfire export stays off (`LOGFIRE_SEND_TO_CLOUD=false`) unless separately configured.
+- Production Logfire export is enabled with `LOGFIRE_SEND_TO_CLOUD=true`. `LOGFIRE_TOKEN` is supplied by Secret Manager secret `logfire-token`; do not expose its value.
 
-## Setup before enabling a Cloud Build trigger
+## User-confirmed production verification (2026-12-13)
 
-Do not create the following resources or enable billing until deployment is approved. Keep secret values out of Git, substitutions, command history, and build logs.
+The following are user-confirmed observations from production, not automated test results. They were not re-run for this documentation update:
 
-1. Select a Google Cloud project and region. Enable Cloud Build, Cloud Run, Artifact Registry, Secret Manager, and Cloud Logging APIs. Create or select a Docker Artifact Registry repository in the same region as Cloud Run.
-2. Create a dedicated Cloud Run runtime service account. Grant it Secret Manager Secret Accessor only on the course Gateway app-key secret and Neon runtime URL secret.
-3. Configure a dedicated Cloud Build trigger service account. Grant it Cloud Run Developer for the service/project, Artifact Registry Writer on only the target repository, and Service Account User on the runtime service account. Grant Service Usage Consumer only if required for deployment. Do not grant this build identity database credentials or database privileges.
-4. Create the two Secret Manager secrets and add their values using the approved secure console flow: the new restricted course Gateway app key and the existing Neon restricted runtime connection string. Do not make a copy of the migration-role URL.
-5. Connect the source repository to Cloud Build and create a trigger for `main` using `cloudbuild.yaml`. Set these nonsecret user substitutions on the trigger:
+- Cloud Run redeployment succeeded, and the service's maximum instances remains 1.
+- Logfire received successful production requests: `POST /transcribe` (200), `POST /suggest-as-units` (200), `POST /transcripts` (201), and `POST /transcripts/{id}/questions` (200).
+- The user reopened saved transcripts and annotations successfully.
+- Production `/docs`, `/redoc`, and `/openapi.json` each returned 404.
+- The course Gateway app `as-unit-annotation-cloud-run` has a $5 spending cap, a 20 requests/minute limit, and an allowlist containing `gpt-6-luna` and `text-embedding-3-small`.
 
-   - `_CLOUD_RUN_REGION`
-   - `_AR_LOCATION`
-   - `_AR_REPOSITORY`
-   - `_CLOUD_RUN_SERVICE`
-   - `_CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT`
-   - `_COURSE_GATEWAY_URL`
-   - `_COURSE_GATEWAY_SECRET_NAME`
-   - `_NEON_RUNTIME_DATABASE_SECRET_NAME`
+## Existing Cloud Build trigger
 
-   Set the trigger to use the dedicated Cloud Build service account. A successful build from `main` will publish and deploy the same commit SHA image.
-6. Verify the Neon runtime role has only the documented table grants in [live-verification.md](live-verification.md). The code uses no sequences or updates. The schema owner/migration role alone runs migrations and DDL.
+Review or update the existing trigger in Google Cloud Console under **Cloud Build → Triggers**. It is configured for the repository's `main` branch with inline YAML, not a repository YAML configuration path. Confirm the active project is `ics603-as-unit-annotation` before editing. Keep secret values out of substitutions and build logs; pass secrets to Cloud Run through Secret Manager bindings only.
+
+The inline configuration and its trigger retain these eight nonsecret user substitutions:
+
+- `_CLOUD_RUN_REGION` = `us-central1`
+- `_AR_LOCATION`
+- `_AR_REPOSITORY`
+- `_CLOUD_RUN_SERVICE` = `as-unit-annotation`
+- `_CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT`
+- `_COURSE_GATEWAY_URL`
+- `_COURSE_GATEWAY_SECRET_NAME`
+- `_NEON_RUNTIME_DATABASE_SECRET_NAME`
+
+Confirm the trigger uses the established Cloud Build service account and runtime service account, Artifact Registry repository, and Secret Manager bindings. The deployment must keep 1 vCPU, 4 GiB memory, minimum instances 0, maximum instances 1, and concurrency 1. The inline `gcloud run deploy` step must not set invocation IAM policy: omit both `--allow-unauthenticated` and `--no-allow-unauthenticated`, preserving the existing service policy. On first deployment, Cloud Run's default is private; verify that policy in the Console before any separately authorized change. See [live-verification.md](live-verification.md) for the Neon runtime grants; only the schema-owner migration role runs DDL.
 
 ## Neon permissions: documented grants and live verification
 
@@ -85,4 +90,4 @@ Repeat the table-privilege check for all five application tables, verifying requ
 - **Cloud Logging:** ingestion beyond the free monthly allowance and extended retention may be charged. The course Gateway's $5 cap bounds its configured app-key spend if the provider enforces it as a hard cap; confirm the setting in its admin interface.
 - **Neon and GitHub:** charges, if any, follow the existing Neon plan and GitHub/Cloud Build source connection terms. No separate OpenAI account or payment is required.
 
-Check current pricing for the selected region and billing account before enabling the trigger. No cloud resources, APIs, builds, or deployments were created or run as part of this preparation.
+Check current pricing for the selected region and billing account before allowing trigger builds to run. Documentation changes do not create resources or execute builds or deployments.
