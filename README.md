@@ -32,3 +32,5 @@ flowchart TD
 
 Uploaded audio is processed temporarily and is not stored.
 The public application is intended for synthetic or non-sensitive demonstration data only.
+
+**Color-coding based on AS-unit boundaries may be added in a future update. Stay tuned!
